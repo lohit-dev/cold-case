@@ -16,6 +16,19 @@ You hold three files, and the Chief tells you what is in them:
 
 Talk to her like you would to anyone. Ask questions, press her, bluff. She gives ground when you tell her you hold one of the files, and each one pushes her further: guarded, rattled, cornered, broken. Insult her three times and she hangs up. Call back and she remembers you and what you have already shown her.
 
+## Endings and score
+
+The Chief wraps up the case when the call ends, and what he says depends on how it went.
+
+| Ending | How you get it |
+| --- | --- |
+| **Solved** | Show all three files. Marta confesses, you get one follow-up question, then the line closes and Daniel Crane is arrested. |
+| **Hung up** | Insult her three times. She calls her solicitor and the case goes cold. |
+| **Walked away** | She ends the call before you have proof. Daniel Crane walks free. |
+| **Out of time** | The call hits its time cap. The trail goes cold. |
+
+Score: 100 points per file you show, plus 100 and a speed bonus (10 points for each question under 15) if you solve it, minus 50 for each insult. Solve it in at most 8 questions for Chief Inspector, in at most 12 for Senior Detective, otherwise Detective.
+
 ## How it works
 
 - Twilio answers the call and runs speech-to-text, text-to-speech and interruption handling (Conversation Relay).

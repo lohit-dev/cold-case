@@ -82,3 +82,22 @@ test("an interruption keeps only the words she got to say", async function () {
   expect(last.parts[0].text).toBe("Well, I was home");
   beforeCancelCheck = null;
 });
+
+test("after she breaks, the next question is the last one", async function () {
+  const game = createGameState({ calls: 1, evidence: ["camera", "ledger"], solved: false });
+  const convo = createConversation(game, "Who is this?");
+  beforeCancelCheck = null;
+
+  script = [
+    { text: "Hm.", call: { id: "9", name: "present_evidence", args: { clue_id: "phone_log" } } },
+    { text: "Daniel pushed him. I saw it." },
+  ];
+  const confession = await takeTurn(convo, "I have your phone records", function () {});
+  expect(confession.ended).toBe(false);
+  expect(convo.game.stage).toBe(4);
+
+  script = [{ text: "Daniel Crane. Now leave me alone." }];
+  const followUp = await takeTurn(convo, "Who killed him?", function () {});
+  expect(followUp.ended).toBe(true);
+  expect(convo.game.turns).toBe(2);
+});

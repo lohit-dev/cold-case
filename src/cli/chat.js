@@ -6,6 +6,8 @@ import { createConversation, takeTurn } from "../ai/conversation.js";
 import { briefingFor } from "../case/briefing.js";
 import { CLUE_IDS } from "../case/clues.js";
 import { greetingFor } from "../case/greeting.js";
+import { outroFor } from "../case/outro.js";
+import { summarize } from "../game/ending.js";
 import { createGameState } from "../game/state.js";
 
 const evidence = process.argv.slice(2).filter(function (id) {
@@ -43,7 +45,7 @@ function ask() {
       });
       process.stdout.write("\n\n");
       if (result.ended) {
-        console.log("[Marta hung up]");
+        console.log("Chief: " + outroFor(summarize(convo.game, "ended")) + "\n");
         return rl.close();
       }
     } catch (err) {

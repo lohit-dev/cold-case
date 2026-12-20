@@ -1,5 +1,6 @@
 // One phone conversation: history, tool rounds and interruptions.
 import { buildSystemPrompt } from "../case/prompt.js";
+import { afterTurn } from "../game/ending.js";
 import { applyTool } from "../game/tools.js";
 import { streamReply } from "./gemini.js";
 
@@ -37,6 +38,7 @@ function rememberSpoken(convo, partial) {
 // One caller utterance in, Marta's spoken words out through onText.
 export async function takeTurn(convo, userText, onText) {
   convo.turn += 1;
+  convo.game.turns += 1;
   const myTurn = convo.turn;
   convo.cut = "";
   convo.history.push({ role: "user", parts: [{ text: userText }] });
@@ -63,6 +65,7 @@ export async function takeTurn(convo, userText, onText) {
     convo.history.push(runTools(convo, reply.calls));
     if (convo.ended) break;
   }
+  if (afterTurn(convo.game)) convo.ended = true;
   return { ended: convo.ended };
 }
 

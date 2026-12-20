@@ -6,12 +6,12 @@ import { greetingFor } from "../case/greeting.js";
 import { loadRecord } from "../memory/store.js";
 import { escapeXml } from "./xml.js";
 
-function buildTwiml(wsUrl, greeting, briefing) {
+function buildTwiml(host, greeting, briefing) {
   return (
     '<?xml version="1.0" encoding="UTF-8"?><Response>' +
     '<Say voice="' + config.narratorVoice + '" language="en-US">' + escapeXml(briefing) + "</Say>" +
-    "<Connect>" +
-    '<ConversationRelay url="' + wsUrl + '"' +
+    '<Connect action="https://' + host + '/outro">' +
+    '<ConversationRelay url="wss://' + host + '/ws"' +
     ' welcomeGreeting="' + escapeXml(greeting) + '"' +
     ' ttsProvider="' + config.ttsProvider + '"' +
     ' voice="' + config.ttsVoice + '"' +
@@ -20,10 +20,10 @@ function buildTwiml(wsUrl, greeting, briefing) {
   );
 }
 
-export function registerTwiml(app, wsUrl) {
+export function registerTwiml(app, host) {
   app.all("/twiml", async function (request, reply) {
     const body = request.body || {};
     const record = loadRecord(body.From || "unknown");
-    reply.type("text/xml").send(buildTwiml(wsUrl, greetingFor(record), briefingFor(record)));
+    reply.type("text/xml").send(buildTwiml(host, greetingFor(record), briefingFor(record)));
   });
 }

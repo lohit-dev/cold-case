@@ -1,9 +1,7 @@
 // What happens in the game when Marta calls a tool.
 // Each handler changes the state and returns a note telling Marta how to react.
 import { CLUES } from "../case/clues.js";
-import { stageFor } from "./state.js";
-
-const MAX_ABUSE = 3;
+import { FINAL_STAGE, MAX_ABUSE, stageFor } from "./state.js";
 
 function presentEvidence(game, args) {
   const id = args && args.clue_id;
@@ -15,7 +13,7 @@ function presentEvidence(game, args) {
 
   game.evidence.push(id);
   game.stage = stageFor(game.evidence);
-  game.solved = game.stage === 4;
+  game.solved = game.stage === FINAL_STAGE;
   return { output: clue.reaction, end: false };
 }
 

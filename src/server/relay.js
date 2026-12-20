@@ -3,6 +3,7 @@
 import { config } from "../config.js";
 import { createConversation, takeTurn, interrupt } from "../ai/conversation.js";
 import { greetingFor } from "../case/greeting.js";
+import { summarize } from "../game/ending.js";
 import { createGameState } from "../game/state.js";
 import { loadRecord, saveRecord, recordFromGame } from "../memory/store.js";
 
@@ -12,6 +13,12 @@ const FALLBACK_LINE = "Hold on... the line went crackly. Say that again, detecti
 function send(ws, message) {
   if (ws.readyState !== WS_OPEN) return;
   ws.send(JSON.stringify(message));
+}
+
+// Closing the session makes Twilio call /outro with this summary, so the Chief can wrap up the case.
+function sendEnd(ws, call, reason) {
+  const summary = summarize(call.convo.game, reason);
+  send(ws, { type: "end", handoffData: JSON.stringify(summary) });
 }
 
 function startCall(ws, call, message) {
@@ -24,15 +31,15 @@ function startCall(ws, call, message) {
   saveRecord(call.phone, recordFromGame(call.convo.game));
 
   call.timer = setTimeout(function () {
-    send(ws, { type: "end" });
+    sendEnd(ws, call, "timeout");
   }, config.maxCallMs);
   console.log("Call started:", message.callSid, "calls from this number:", record.calls);
 }
 
 // Gives Marta's last line time to finish before the line is closed.
-function hangUpSoon(ws) {
+function hangUpSoon(ws, call) {
   setTimeout(function () {
-    send(ws, { type: "end" });
+    sendEnd(ws, call, "ended");
   }, config.endDelayMs);
 }
 
@@ -43,7 +50,7 @@ async function answer(ws, call, text) {
     });
     send(ws, { type: "text", token: "", last: true });
     saveRecord(call.phone, recordFromGame(call.convo.game));
-    if (result.ended) hangUpSoon(ws);
+    if (result.ended) hangUpSoon(ws, call);
   } catch (err) {
     console.error("Turn failed:", err.message);
     send(ws, { type: "text", token: FALLBACK_LINE, last: true });

@@ -5,20 +5,20 @@ export const CLUES = {
   camera: {
     label: "harbor camera footage of a yellow umbrella at Pier Nine at nine forty",
     reaction:
-      "The caller has shown you the harbor camera footage. Your yellow umbrella was at Pier Nine at nine forty, so your story about being home is dead. " +
-      "You are rattled. Stumble, correct yourself, and say you only walked past the pier for a minute. Do not say what you saw there.",
+      "The caller says they have harbor camera footage of you with a yellow umbrella at Pier Nine at nine forty. Your claim of being home is exposed. " +
+      "React the way your current stage allows.",
   },
   ledger: {
     label: "Edmund's duplicate ledger showing years of small withdrawals in her handwriting",
     reaction:
-      "The caller has found the duplicate ledger in Edmund's office safe. It shows years of small withdrawals in your handwriting. " +
-      "You are cornered. Admit you took the money, bargain, plead, and insist you did not kill him. Do not say who did.",
+      "The caller says they have Edmund's duplicate ledger, with years of small withdrawals in your handwriting. Your secret about the money is exposed. " +
+      "React the way your current stage allows.",
   },
   phone_log: {
     label: "phone records showing she called Daniel Crane at ten oh five that night",
     reaction:
-      "The caller has your phone records. You called Daniel Crane, Edmund's nephew, at ten oh five that night. " +
-      "There is nothing left to hide behind. You break, and finally tell the whole truth.",
+      "The caller says they have phone records showing you called Daniel Crane, Edmund's nephew, at ten oh five that night. That call is hard to explain. " +
+      "React the way your current stage allows.",
   },
 };
 

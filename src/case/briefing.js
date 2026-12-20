@@ -19,6 +19,6 @@ export function briefingFor(record) {
     "You have three files on your desk.",
   ]
     .concat(files)
-    .concat(["Get her to tell you the truth. Connecting you now."])
+    .concat(["Press her with them and find out what really happened on that pier. Be quick, I am keeping score. Connecting you now."])
     .join(" ");
 }

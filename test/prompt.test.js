@@ -1,4 +1,6 @@
 import { test, expect } from "bun:test";
+import { briefingFor } from "../src/case/briefing.js";
+import { CLUES } from "../src/case/clues.js";
 import { greetingFor } from "../src/case/greeting.js";
 import { buildSystemPrompt } from "../src/case/prompt.js";
 import { createGameState } from "../src/game/state.js";
@@ -44,4 +46,27 @@ test("greeting changes with what she remembers", function () {
   const again = greetingFor({ calls: 1, solved: false });
   const solved = greetingFor({ calls: 2, solved: true });
   expect(new Set([first, again, solved]).size).toBe(3);
+});
+
+test("the money only comes out when the ledger has been shown", function () {
+  const cornered = buildSystemPrompt(createGameState({ calls: 1, evidence: ["camera", "phone_log"], solved: false }));
+  expect(cornered).toContain("only if the duplicate ledger is among the evidence shown");
+});
+
+test("once broken she does not stonewall", function () {
+  const broken = buildSystemPrompt(createGameState({ calls: 1, evidence: ["camera", "ledger", "phone_log"], solved: true }));
+  expect(broken).toContain("Do not stonewall");
+});
+
+test("no clue reaction hands her the confession, the stage decides that", function () {
+  for (const id of Object.keys(CLUES)) {
+    expect(CLUES[id].reaction).not.toContain("truth");
+    expect(CLUES[id].reaction).toContain("current stage");
+  }
+});
+
+test("the briefing states the goal and that the Chief keeps score", function () {
+  const text = briefingFor({ calls: 0, solved: false });
+  expect(text).toContain("what really happened on that pier");
+  expect(text).toContain("keeping score");
 });

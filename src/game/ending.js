@@ -1,0 +1,55 @@
+// How a call ends, and how it is scored.
+import { FINAL_STAGE, MAX_ABUSE } from "./state.js";
+
+const POINTS_PER_FILE = 100;
+const SOLVED_BONUS = 100;
+const SPEED_BUDGET = 15; // questions
+const SPEED_POINTS = 10; // per question left in the budget
+const ABUSE_PENALTY = 50;
+const CHIEF_SCORE = 460;
+const SENIOR_SCORE = 420;
+const TURNS_AFTER_BREAKING = 2; // she confesses, the caller gets one follow-up, then the line closes
+
+export function isSolved(game) {
+  return game.stage === FINAL_STAGE;
+}
+
+// Called after every completed turn. True when the line should close.
+export function afterTurn(game) {
+  if (!isSolved(game)) return false;
+  game.finalTurns += 1;
+  return game.finalTurns >= TURNS_AFTER_BREAKING;
+}
+
+// reason is why the call is closing: "ended" (Marta or the game closed it) or "timeout".
+export function decideOutcome(game, reason) {
+  if (isSolved(game)) return "solved";
+  if (game.abuse >= MAX_ABUSE) return "hung_up";
+  if (reason === "timeout") return "timed_out";
+  return "walked_away";
+}
+
+export function scoreFor(game) {
+  let points = game.evidence.length * POINTS_PER_FILE;
+  if (isSolved(game)) points += SOLVED_BONUS + Math.max(0, SPEED_BUDGET - game.turns) * SPEED_POINTS;
+  points -= game.abuse * ABUSE_PENALTY;
+  return Math.max(0, points);
+}
+
+export function rankFor(game, points) {
+  if (!isSolved(game)) return "Rookie";
+  if (points >= CHIEF_SCORE) return "Chief Inspector";
+  if (points >= SENIOR_SCORE) return "Senior Detective";
+  return "Detective";
+}
+
+export function summarize(game, reason) {
+  const points = scoreFor(game);
+  return {
+    outcome: decideOutcome(game, reason),
+    points,
+    rank: rankFor(game, points),
+    turns: game.turns,
+    files: game.evidence.length,
+  };
+}

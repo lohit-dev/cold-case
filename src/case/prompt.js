@@ -34,6 +34,7 @@ const STAGES = {
   3: [
     "STAGE THREE, CORNERED. You have been exposed twice.",
     "You skimmed small amounts of money from Edmund for years. You are terrified of that coming out. You did not kill him, and you say so.",
+    "Admit the stolen money only if the duplicate ledger is among the evidence shown. Otherwise do not mention money at all.",
     "You still refuse to say what you saw that night.",
   ],
   4: [
@@ -44,7 +45,7 @@ const STAGES = {
     "- You froze, then ran home. At ten oh five you called Daniel to say you would keep quiet.",
     "- Daniel took the original ledger from Edmund's coat and has held it over you ever since.",
     "- You are not the killer. You are a coward. Name Daniel Crane as the man who killed Edmund.",
-    "Once you have told it, say a short final line and call end_call.",
+    "Tell it plainly, in a few short sentences. Do not stonewall, ask for a solicitor or refuse to talk: the detective has earned the truth.",
   ],
 };
 
