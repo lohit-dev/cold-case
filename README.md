@@ -20,12 +20,12 @@ Talk to her like you would to anyone. Ask questions, press her, bluff. She gives
 
 The Chief wraps up the case when the call ends, and what he says depends on how it went.
 
-| Ending | How you get it |
-| --- | --- |
-| **Solved** | Show all three files. Marta confesses, you get one follow-up question, then the line closes and Daniel Crane is arrested. |
-| **Hung up** | Insult her three times. She calls her solicitor and the case goes cold. |
-| **Walked away** | She ends the call before you have proof. Daniel Crane walks free. |
-| **Out of time** | The call hits its time cap. The trail goes cold. |
+| Ending          | How you get it                                                                                                            |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| **Solved**      | Show all three files. Marta confesses, you get one follow-up question, then the line closes and Daniel Crane is arrested. |
+| **Hung up**     | Insult her three times. She calls her solicitor and the case goes cold.                                                   |
+| **Walked away** | She ends the call before you have proof. Daniel Crane walks free.                                                         |
+| **Out of time** | The call hits its time cap. The trail goes cold.                                                                          |
 
 Score: 100 points per file you show, plus 100 and a speed bonus (10 points for each question under 15) if you solve it, minus 50 for each insult. Solve it in at most 8 questions for Chief Inspector, in at most 12 for Senior Detective, otherwise Detective.
 
@@ -39,7 +39,7 @@ Score: 100 points per file you show, plus 100 and a speed bonus (10 points for e
 
 ## Project structure
 
-`src/index.js` starts the server; `src/config.js` reads environment settings. The `src/case/`, `src/game/`, `src/ai/`, `src/memory/`, and `src/server/` directories contain the story, game rules, Gemini integration, caller memory, and HTTP/WebSocket handling. `src/cli/chat.js` provides text-only play, and `test/` contains tests that do not call Gemini.
+`src/index.ts` starts the server; `src/config.ts` reads environment settings. The `src/case/`, `src/game/`, `src/ai/`, `src/memory/`, and `src/server/` directories contain the story, game rules, Gemini integration, caller memory, and HTTP/WebSocket handling. `src/cli/chat.ts` provides text-only play, and `test/` contains tests that do not call Gemini.
 
 ## Run it
 
@@ -70,6 +70,12 @@ bun run chat                  # talk to Marta in the terminal
 bun run chat camera ledger    # start with those clues already shown
 bun test                      # game-state tests
 ```
+
+## Formatting
+
+Prettier formats the project. Run `bun run format` to format supported files or
+`bun run format:check` to check them. Husky runs `lint-staged` before each
+commit, formatting staged JavaScript, JSON, Markdown, YAML, CSS, and HTML files.
 
 ## Safety for a public demo
 

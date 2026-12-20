@@ -1,13 +1,22 @@
 import { test, expect } from "bun:test";
-import { buildApp } from "../src/server/app.js";
+import type { AddressInfo } from "node:net";
+import { buildApp } from "../src/server/app.ts";
 
-function waitForMessage(ws, wantedType) {
-  return new Promise(function (resolve, reject) {
+interface RelayEndMessage {
+  type: string;
+  handoffData: string;
+}
+
+function waitForMessage(
+  ws: WebSocket,
+  wantedType: string,
+): Promise<RelayEndMessage> {
+  return new Promise<RelayEndMessage>(function (resolve, reject) {
     const timer = setTimeout(function () {
       reject(new Error("no " + wantedType + " message"));
     }, 3000);
-    ws.addEventListener("message", function (event) {
-      const message = JSON.parse(event.data);
+    ws.addEventListener("message", function (event: MessageEvent) {
+      const message = JSON.parse(String(event.data)) as RelayEndMessage;
       if (message.type !== wantedType) return;
       clearTimeout(timer);
       resolve(message);
@@ -22,7 +31,13 @@ test("when the call hits its time cap the relay sends end with the case result",
 
   const app = buildApp();
   await app.listen({ port: 0, host: "127.0.0.1" });
-  const ws = new WebSocket("ws://127.0.0.1:" + app.server.address().port + "/ws");
+  const address = app.server.address();
+  if (!address || typeof address === "string") {
+    throw new Error("Expected the test server to use a TCP port");
+  }
+  const ws = new WebSocket(
+    "ws://127.0.0.1:" + (address as AddressInfo).port + "/ws",
+  );
   await new Promise(function (resolve) {
     ws.addEventListener("open", resolve);
   });

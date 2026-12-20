@@ -2,27 +2,36 @@
 //   bun run chat                  fresh case
 //   bun run chat camera ledger    start with those clues already shown
 import readline from "node:readline";
-import { createConversation, takeTurn } from "../ai/conversation.js";
-import { briefingFor } from "../case/briefing.js";
-import { CLUE_IDS } from "../case/clues.js";
-import { greetingFor } from "../case/greeting.js";
-import { outroFor } from "../case/outro.js";
-import { summarize } from "../game/ending.js";
-import { createGameState } from "../game/state.js";
+import { createConversation, takeTurn } from "../ai/conversation.ts";
+import { briefingFor } from "../case/briefing.ts";
+import { CLUE_IDS } from "../case/clues.ts";
+import { greetingFor } from "../case/greeting.ts";
+import { outroFor } from "../case/outro.ts";
+import { summarize } from "../game/ending.ts";
+import { createGameState } from "../game/state.ts";
+import { isClueId, type ClueId } from "../types.ts";
 
-const evidence = process.argv.slice(2).filter(function (id) {
-  return CLUE_IDS.includes(id);
+const evidence = process.argv.slice(2).filter(function (id): id is ClueId {
+  return isClueId(id);
 });
 const openingLine = greetingFor({ calls: 0, solved: false });
-const convo = createConversation(createGameState({ calls: 1, evidence, solved: false }), openingLine);
+const convo = createConversation(
+  createGameState({ calls: 1, evidence, solved: false }),
+  openingLine,
+);
 
-const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+const rl = readline.createInterface({
+  input: process.stdin,
+  output: process.stdout,
+});
 let closed = false;
 rl.on("close", function () {
   closed = true;
 });
 
-console.log("You are the detective. Talk normally. /state shows the game state, /quit exits.");
+console.log(
+  "You are the detective. Talk normally. /state shows the game state, /quit exits.",
+);
 console.log("Evidence you can claim to hold: " + CLUE_IDS.join(", ") + "\n");
 console.log("Chief: " + briefingFor({ calls: 0, solved: false }) + "\n");
 console.log("Marta: " + openingLine + "\n");
@@ -45,11 +54,17 @@ function ask() {
       });
       process.stdout.write("\n\n");
       if (result.ended) {
-        console.log("Chief: " + outroFor(summarize(convo.game, "ended")) + "\n");
+        console.log(
+          "Chief: " + outroFor(summarize(convo.game, "ended")) + "\n",
+        );
         return rl.close();
       }
     } catch (err) {
-      console.log("\n[error] " + err.message + "\n");
+      console.log(
+        "\n[error] " +
+          (err instanceof Error ? err.message : String(err)) +
+          "\n",
+      );
     }
     ask();
   });

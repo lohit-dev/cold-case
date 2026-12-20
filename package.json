@@ -2,11 +2,15 @@
   "name": "cold-case",
   "version": "0.1.0",
   "description": "A detective story you play over a real phone call. Interrogate Marta Voss on a live line (Twilio Conversation Relay + Gemini).",
-  "main": "src/index.js",
+  "main": "src/index.ts",
   "scripts": {
     "test": "bun test",
-    "start": "bun src/index.js",
-    "chat": "bun src/cli/chat.js"
+    "start": "bun src/index.ts",
+    "chat": "bun src/cli/chat.ts",
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "prepare": "husky"
   },
   "keywords": [],
   "author": "",
@@ -17,5 +21,14 @@
     "@fastify/websocket": "^11.3.8",
     "@google/genai": "^3.12.0",
     "fastify": "^5.12.10"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.5.0",
+    "@types/node": "^26.6.12",
+    "@types/ws": "^8.18.2",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.1",
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2"
   }
 }

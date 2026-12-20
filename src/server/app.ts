@@ -1,10 +1,10 @@
 import Fastify from "fastify";
 import fastifyFormBody from "@fastify/formbody";
 import fastifyWs from "@fastify/websocket";
-import { config } from "../config.js";
-import { registerOutro } from "./outro.js";
-import { relayRoutes } from "./relay.js";
-import { registerTwiml } from "./twiml.js";
+import { config } from "../config.ts";
+import { registerOutro } from "./outro.ts";
+import { relayRoutes } from "./relay.ts";
+import { registerTwiml } from "./twiml.ts";
 
 export function buildApp() {
   const app = Fastify();

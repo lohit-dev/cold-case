@@ -1,11 +1,15 @@
 import { test, expect } from "bun:test";
-import { saveRecord } from "../src/memory/store.js";
-import { buildApp } from "../src/server/app.js";
-import { OUTCOMES, outroFor } from "../src/case/outro.js";
-import { escapeXml } from "../src/server/xml.js";
+import { saveRecord } from "../src/memory/store.ts";
+import { buildApp } from "../src/server/app.ts";
+import { OUTCOMES, outroFor } from "../src/case/outro.ts";
+import { escapeXml } from "../src/server/xml.ts";
+import type { FastifyInstance } from "fastify";
+import type { Outcome } from "../src/types.ts";
 
 test("escapeXml makes text safe for an attribute", function () {
-  expect(escapeXml('a & b < c > "d"')).toBe("a &amp; b &lt; c &gt; &quot;d&quot;");
+  expect(escapeXml('a & b < c > "d"')).toBe(
+    "a &amp; b &lt; c &gt; &quot;d&quot;",
+  );
 });
 
 test("/twiml opens the relay socket with Marta's greeting and voice", async function () {
@@ -73,12 +77,17 @@ test("the relay session hands off to /outro when it ends", async function () {
     headers: { "content-type": "application/x-www-form-urlencoded" },
     payload: "From=%2B15550012",
   });
-  expect(res.body).toContain('<Connect action="https://test.example.com/outro">');
+  expect(res.body).toContain(
+    '<Connect action="https://test.example.com/outro">',
+  );
   await app.close();
 });
 
-async function postOutro(app, handoffData) {
-  const payload = handoffData === undefined ? "" : "HandoffData=" + encodeURIComponent(handoffData);
+async function postOutro(app: FastifyInstance, handoffData?: string) {
+  const payload =
+    handoffData === undefined
+      ? ""
+      : "HandoffData=" + encodeURIComponent(handoffData);
   return app.inject({
     method: "POST",
     url: "/outro",
@@ -90,7 +99,13 @@ async function postOutro(app, handoffData) {
 test("/outro has the Chief read the result, then hangs up", async function () {
   process.env.PUBLIC_HOST = "test.example.com";
   const app = buildApp();
-  const summary = { outcome: "solved", points: 470, turns: 8, files: 3, rank: "Chief Inspector" };
+  const summary = {
+    outcome: "solved",
+    points: 470,
+    turns: 8,
+    files: 3,
+    rank: "Chief Inspector",
+  };
   const res = await postOutro(app, JSON.stringify(summary));
 
   expect(res.body).toContain("<Say");
@@ -103,13 +118,21 @@ test("/outro has the Chief read the result, then hangs up", async function () {
 test("/outro ignores missing, broken or made-up data", async function () {
   process.env.PUBLIC_HOST = "test.example.com";
   const app = buildApp();
-  const hangupOnly = '<Response><Hangup/></Response>';
+  const hangupOnly = "<Response><Hangup/></Response>";
 
   expect((await postOutro(app)).body).toContain(hangupOnly);
   expect((await postOutro(app, "not json")).body).toContain(hangupOnly);
-  expect((await postOutro(app, JSON.stringify({ outcome: "<script>" }))).body).toContain(hangupOnly);
+  expect(
+    (await postOutro(app, JSON.stringify({ outcome: "<script>" }))).body,
+  ).toContain(hangupOnly);
 
-  const sneaky = { outcome: "solved", points: 1, turns: 1, files: 1, rank: "Emperor <b>" };
+  const sneaky = {
+    outcome: "solved",
+    points: 1,
+    turns: 1,
+    files: 1,
+    rank: "Emperor <b>",
+  };
   const res = await postOutro(app, JSON.stringify(sneaky));
   expect(res.body).toContain("Rank: Rookie");
   expect(res.body).not.toContain("Emperor");
@@ -117,8 +140,14 @@ test("/outro ignores missing, broken or made-up data", async function () {
 });
 
 test("every outcome has a Chief ending that mentions the score", function () {
-  for (const outcome of OUTCOMES) {
-    const text = outroFor({ outcome, points: 123, turns: 7, files: 2, rank: "Rookie" });
+  for (const outcome of OUTCOMES as Outcome[]) {
+    const text = outroFor({
+      outcome,
+      points: 123,
+      turns: 7,
+      files: 2,
+      rank: "Rookie",
+    });
     expect(text).toContain("Score: 123");
   }
 });

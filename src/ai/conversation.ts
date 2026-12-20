@@ -1,30 +1,39 @@
 // One phone conversation: history, tool rounds and interruptions.
-import { buildSystemPrompt } from "../case/prompt.js";
-import { afterTurn } from "../game/ending.js";
-import { applyTool } from "../game/tools.js";
-import { streamReply } from "./gemini.js";
+import { buildSystemPrompt } from "../case/prompt.ts";
+import { afterTurn } from "../game/ending.ts";
+import { applyTool } from "../game/tools.ts";
+import { streamReply } from "./gemini.ts";
+import type { Content, FunctionCall } from "@google/genai";
+import type { Conversation, GameState } from "../types.ts";
 
 // A reply can need a few rounds: speak, call a tool, then speak again.
 const MAX_ROUNDS = 4;
 
-export function createConversation(game, openingLine) {
+export function createConversation(
+  game: GameState,
+  openingLine: string,
+): Conversation {
   return { game, openingLine, history: [], turn: 0, cut: "", ended: false };
 }
 
-function runTools(convo, calls) {
-  const parts = [];
+function runTools(convo: Conversation, calls: FunctionCall[]): Content {
+  const parts: NonNullable<Content["parts"]> = [];
   for (const call of calls) {
-    const outcome = applyTool(convo.game, call.name, call.args);
+    const outcome = applyTool(convo.game, call.name ?? "", call.args);
     if (outcome.end) convo.ended = true;
     parts.push({
-      functionResponse: { id: call.id, name: call.name, response: { output: outcome.output } },
+      functionResponse: {
+        id: call.id,
+        name: call.name,
+        response: { output: outcome.output },
+      },
     });
   }
   return { role: "user", parts };
 }
 
 // The caller talked over Marta: keep only what she got to say before being cut off.
-function rememberSpoken(convo, partial) {
+function rememberSpoken(convo: Conversation, partial: string): void {
   let spoken = partial;
   if (convo.cut) {
     const at = partial.indexOf(convo.cut);
@@ -36,7 +45,11 @@ function rememberSpoken(convo, partial) {
 }
 
 // One caller utterance in, Marta's spoken words out through onText.
-export async function takeTurn(convo, userText, onText) {
+export async function takeTurn(
+  convo: Conversation,
+  userText: string,
+  onText: (token: string) => void,
+): Promise<{ ended: boolean }> {
   convo.turn += 1;
   convo.game.turns += 1;
   const myTurn = convo.turn;
@@ -70,7 +83,10 @@ export async function takeTurn(convo, userText, onText) {
 }
 
 // Cancels the turn that is currently streaming.
-export function interrupt(convo, utteranceUntilInterrupt) {
+export function interrupt(
+  convo: Conversation,
+  utteranceUntilInterrupt: string,
+): void {
   convo.cut = utteranceUntilInterrupt || "";
   convo.turn += 1;
 }

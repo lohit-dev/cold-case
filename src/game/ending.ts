@@ -1,5 +1,12 @@
 // How a call ends, and how it is scored.
-import { FINAL_STAGE, MAX_ABUSE } from "./state.js";
+import { FINAL_STAGE, MAX_ABUSE } from "./state.ts";
+import type {
+  CallReason,
+  GameState,
+  GameSummary,
+  Outcome,
+  Rank,
+} from "../types.ts";
 
 const POINTS_PER_FILE = 100;
 const SOLVED_BONUS = 100;
@@ -10,40 +17,42 @@ const CHIEF_SCORE = 460;
 const SENIOR_SCORE = 420;
 const TURNS_AFTER_BREAKING = 2; // she confesses, the caller gets one follow-up, then the line closes
 
-export function isSolved(game) {
+export function isSolved(game: GameState): boolean {
   return game.stage === FINAL_STAGE;
 }
 
 // Called after every completed turn. True when the line should close.
-export function afterTurn(game) {
+export function afterTurn(game: GameState): boolean {
   if (!isSolved(game)) return false;
   game.finalTurns += 1;
   return game.finalTurns >= TURNS_AFTER_BREAKING;
 }
 
 // reason is why the call is closing: "ended" (Marta or the game closed it) or "timeout".
-export function decideOutcome(game, reason) {
+export function decideOutcome(game: GameState, reason: CallReason): Outcome {
   if (isSolved(game)) return "solved";
   if (game.abuse >= MAX_ABUSE) return "hung_up";
   if (reason === "timeout") return "timed_out";
   return "walked_away";
 }
 
-export function scoreFor(game) {
+export function scoreFor(game: GameState): number {
   let points = game.evidence.length * POINTS_PER_FILE;
-  if (isSolved(game)) points += SOLVED_BONUS + Math.max(0, SPEED_BUDGET - game.turns) * SPEED_POINTS;
+  if (isSolved(game))
+    points +=
+      SOLVED_BONUS + Math.max(0, SPEED_BUDGET - game.turns) * SPEED_POINTS;
   points -= game.abuse * ABUSE_PENALTY;
   return Math.max(0, points);
 }
 
-export function rankFor(game, points) {
+export function rankFor(game: GameState, points: number): Rank {
   if (!isSolved(game)) return "Rookie";
   if (points >= CHIEF_SCORE) return "Chief Inspector";
   if (points >= SENIOR_SCORE) return "Senior Detective";
   return "Detective";
 }
 
-export function summarize(game, reason) {
+export function summarize(game: GameState, reason: CallReason): GameSummary {
   const points = scoreFor(game);
   return {
     outcome: decideOutcome(game, reason),

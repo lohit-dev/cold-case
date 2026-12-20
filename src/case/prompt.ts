@@ -1,6 +1,7 @@
 // Marta's system prompt. The truth is only added at the final stage,
 // so the model cannot leak what it has not been told yet.
-import { CLUES } from "./clues.js";
+import { CLUES } from "./clues.ts";
+import type { ClueId, GameState } from "../types.ts";
 
 const PERSONA = [
   "You are Marta Voss, fifty-eight, for twenty years the bookkeeper of Crane Ferry Line in the harbor town of Port Alder.",
@@ -20,7 +21,7 @@ const PERSONA = [
   "- end_call: say your final line first, then call it, when the conversation is over.",
 ];
 
-const STAGES = {
+const STAGES: Record<GameState["stage"], string[]> = {
   1: [
     "STAGE ONE, GUARDED. You are politely irritated and give nothing away.",
     "Your story: you were home all evening, listened to the radio, were in bed by ten, and your phone was unplugged.",
@@ -49,8 +50,9 @@ const STAGES = {
   ],
 };
 
-function evidenceLines(evidence) {
-  if (evidence.length === 0) return ["The detective has not shown you any evidence yet."];
+function evidenceLines(evidence: ClueId[]): string[] {
+  if (evidence.length === 0)
+    return ["The detective has not shown you any evidence yet."];
   const lines = ["Evidence the detective has shown you so far:"];
   for (const id of evidence) lines.push("- " + CLUES[id].label);
   return lines;
@@ -58,11 +60,24 @@ function evidenceLines(evidence) {
 
 // openingLine is what Marta already said when she picked up. Twilio speaks it,
 // so the model has to be told, or she would repeat herself.
-export function buildSystemPrompt(game, openingLine) {
-  const lines = PERSONA.concat([""], STAGES[game.stage], [""], evidenceLines(game.evidence));
+export function buildSystemPrompt(game: GameState, openingLine = ""): string {
+  const lines = PERSONA.concat(
+    [""],
+    STAGES[game.stage],
+    [""],
+    evidenceLines(game.evidence),
+  );
   if (openingLine) {
-    lines.push("", 'Your opening line when you picked up was: "' + openingLine + '". Do not repeat it.');
+    lines.push(
+      "",
+      'Your opening line when you picked up was: "' +
+        openingLine +
+        '". Do not repeat it.',
+    );
   }
-  if (game.calls > 1) lines.push("This detective has phoned you before. You remember the earlier call.");
+  if (game.calls > 1)
+    lines.push(
+      "This detective has phoned you before. You remember the earlier call.",
+    );
   return lines.join("\n");
 }

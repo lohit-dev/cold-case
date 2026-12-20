@@ -1,6 +1,6 @@
 import { test, expect } from "bun:test";
-import { createGameState } from "../src/game/state.js";
-import { applyTool } from "../src/game/tools.js";
+import { createGameState } from "../src/game/state.ts";
+import { applyTool } from "../src/game/tools.ts";
 
 function freshGame() {
   return createGameState({ calls: 1, evidence: [], solved: false });
@@ -48,7 +48,11 @@ test("end_call ends the call and unknown tools do nothing", function () {
 });
 
 test("a returning caller keeps the clues already shown", function () {
-  const game = createGameState({ calls: 2, evidence: ["camera"], solved: false });
+  const game = createGameState({
+    calls: 2,
+    evidence: ["camera"],
+    solved: false,
+  });
   expect(game.stage).toBe(2);
   expect(game.evidence).toEqual(["camera"]);
 });

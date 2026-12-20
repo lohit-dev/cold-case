@@ -1,11 +1,11 @@
 // All settings come from environment variables. Bun loads .env automatically.
 // Getters keep the values lazy, so tests and the text chat do not need every variable.
 
-function env(name, fallback) {
+function env(name: string, fallback: string): string {
   return process.env[name] || fallback;
 }
 
-function requireEnv(name) {
+function requireEnv(name: string): string {
   const value = process.env[name];
   if (!value) throw new Error(name + " is not set");
   return value;

@@ -1,16 +1,22 @@
 import { test, expect } from "bun:test";
-import { afterTurn, decideOutcome, scoreFor, summarize } from "../src/game/ending.js";
-import { createGameState } from "../src/game/state.js";
-import { applyTool } from "../src/game/tools.js";
+import {
+  afterTurn,
+  decideOutcome,
+  scoreFor,
+  summarize,
+} from "../src/game/ending.ts";
+import { createGameState } from "../src/game/state.ts";
+import { applyTool } from "../src/game/tools.ts";
+import type { ClueId } from "../src/types.ts";
 
-function gameWith(evidence, turns, abuse) {
+function gameWith(evidence: ClueId[], turns: number, abuse = 0) {
   const game = createGameState({ calls: 1, evidence, solved: false });
   game.turns = turns;
   game.abuse = abuse || 0;
   return game;
 }
 
-const ALL = ["camera", "ledger", "phone_log"];
+const ALL: ClueId[] = ["camera", "ledger", "phone_log"];
 
 test("solving it fast scores higher than solving it slowly", function () {
   expect(scoreFor(gameWith(ALL, 8))).toBe(300 + 100 + 70);
