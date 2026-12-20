@@ -1,7 +1,6 @@
 // Text-only test mode: talk to Marta in the terminal. No Twilio, no phone minutes.
 // Usage: npm run chat            (fresh case)
 //        npm run chat camera ledger   (start with those clues already shown)
-import "dotenv/config";
 import readline from "node:readline";
 import { createSession, takeTurn } from "./brain.js";
 import { CLUES, greetingFor } from "./case.js";

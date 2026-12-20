@@ -1,5 +1,4 @@
 // The brain: Gemini conversation loop, tools, and the game state that decides what Marta may reveal.
-import "dotenv/config";
 import { GoogleGenAI, Type } from "@google/genai";
 import { CLUES, buildSystemPrompt } from "./case.js";
 
