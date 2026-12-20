@@ -37,7 +37,8 @@ const TOOLS = [
       },
       {
         name: "caller_was_abusive",
-        description: "Call this when the caller insults, swears at or threatens Marta.",
+        description:
+          "Call this when the caller insults, swears at or threatens Marta.",
       },
       {
         name: "end_call",
@@ -81,7 +82,11 @@ function presentEvidence(state, args) {
   const clue = CLUES[id];
   if (!clue) return { output: "Marta knows of no such evidence.", end: false };
   if (state.evidence.includes(id)) {
-    return { output: "The caller already showed you this. Snap at them for repeating themselves.", end: false };
+    return {
+      output:
+        "The caller already showed you this. Snap at them for repeating themselves.",
+      end: false,
+    };
   }
   state.evidence.push(id);
   state.stage = stageFor(state.evidence);
@@ -92,9 +97,15 @@ function presentEvidence(state, args) {
 function reportAbuse(state) {
   state.abuse += 1;
   if (state.abuse < MAX_ABUSE) {
-    return { output: "Warn the caller coldly that you will hang up if this continues.", end: false };
+    return {
+      output: "Warn the caller coldly that you will hang up if this continues.",
+      end: false,
+    };
   }
-  return { output: "You have had enough. Say one cold goodbye, then call end_call.", end: false };
+  return {
+    output: "You have had enough. Say one cold goodbye, then call end_call.",
+    end: false,
+  };
 }
 
 async function runModel(session, myTurn, onToken) {
@@ -150,7 +161,11 @@ export async function takeTurn(session, userText, onToken) {
       const outcome = applyTool(session.state, call.name, call.args);
       if (outcome.end) session.ended = true;
       responseParts.push({
-        functionResponse: { id: call.id, name: call.name, response: { output: outcome.output } },
+        functionResponse: {
+          id: call.id,
+          name: call.name,
+          response: { output: outcome.output },
+        },
       });
     }
     session.history.push({ role: "user", parts: responseParts });

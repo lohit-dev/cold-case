@@ -46,12 +46,20 @@ test("the secret is not in her prompt before the final stage", function () {
   expect(early).not.toContain("Daniel");
   expect(early).not.toContain("shove");
 
-  const late = createSession({ calls: 1, evidence: ["camera", "ledger", "phone_log"], solved: true }).state;
+  const late = createSession({
+    calls: 1,
+    evidence: ["camera", "ledger", "phone_log"],
+    solved: true,
+  }).state;
   expect(buildSystemPrompt(late)).toContain("Daniel Crane");
 });
 
 test("a returning caller keeps the clues already shown", function () {
-  const session = createSession({ calls: 2, evidence: ["camera"], solved: false });
+  const session = createSession({
+    calls: 2,
+    evidence: ["camera"],
+    solved: false,
+  });
   expect(session.state.stage).toBe(2);
   expect(buildSystemPrompt(session.state)).toContain("phoned you before");
 });

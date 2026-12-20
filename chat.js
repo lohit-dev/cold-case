@@ -11,9 +11,14 @@ const evidence = process.argv.slice(2).filter(function (id) {
 const record = { calls: 1, evidence: evidence, solved: false };
 const session = createSession(record);
 
-const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+const rl = readline.createInterface({
+  input: process.stdin,
+  output: process.stdout,
+});
 
-console.log("Type what the detective says. /state shows the game state, /quit exits.\n");
+console.log(
+  "Type what the detective says. /state shows the game state, /quit exits.\n",
+);
 console.log("Marta: " + greetingFor({ calls: 0, solved: false }) + "\n");
 
 function ask() {

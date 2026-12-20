@@ -7,17 +7,27 @@ import { loadRecord, saveRecord, toRecord } from "./memory.js";
 
 const PORT = process.env.PORT || 8080;
 const DOMAIN = process.env.NGROK_URL;
-if (!DOMAIN) throw new Error("NGROK_URL is not set (your public host, without https://)");
+if (!DOMAIN)
+  throw new Error("NGROK_URL is not set (your public host, without https://)");
 
 const WS_URL = "wss://" + DOMAIN + "/ws";
 const TTS_PROVIDER = process.env.TTS_PROVIDER || "ElevenLabs";
 const TTS_VOICE = process.env.TTS_VOICE || "FGY2WhTYpPnrIDTdsKH5";
 const MAX_CALL_MS = Number(process.env.MAX_CALL_MS || 360000); // hard cap per call, protects your credits
 const END_DELAY_MS = Number(process.env.END_DELAY_MS || 4000); // lets the last line finish before hanging up
-const FALLBACK_LINE = "Hold on... the line went crackly. Say that again, detective?";
+const FALLBACK_LINE =
+  "Hold on... the line went crackly. Say that again, detective?";
 
 function escapeXml(text) {
-  return text.split("&").join("&amp;").split("<").join("&lt;").split(">").join("&gt;").split('"').join("&quot;");
+  return text
+    .split("&")
+    .join("&amp;")
+    .split("<")
+    .join("&lt;")
+    .split(">")
+    .join("&gt;")
+    .split('"')
+    .join("&quot;");
 }
 
 function send(ws, message) {
@@ -55,10 +65,18 @@ fastify.all("/twiml", async function (request, reply) {
   const greeting = escapeXml(greetingFor(record));
   const xml =
     '<?xml version="1.0" encoding="UTF-8"?><Response><Connect>' +
-    '<ConversationRelay url="' + WS_URL + '"' +
-    ' welcomeGreeting="' + greeting + '"' +
-    ' ttsProvider="' + TTS_PROVIDER + '"' +
-    ' voice="' + TTS_VOICE + '"' +
+    '<ConversationRelay url="' +
+    WS_URL +
+    '"' +
+    ' welcomeGreeting="' +
+    greeting +
+    '"' +
+    ' ttsProvider="' +
+    TTS_PROVIDER +
+    '"' +
+    ' voice="' +
+    TTS_VOICE +
+    '"' +
     ' language="en-US" />' +
     "</Connect></Response>";
   reply.type("text/xml").send(xml);
@@ -83,7 +101,12 @@ fastify.register(async function (app) {
           timer = setTimeout(function () {
             send(ws, { type: "end" });
           }, MAX_CALL_MS);
-          console.log("Call started:", message.callSid, "calls from this number:", record.calls);
+          console.log(
+            "Call started:",
+            message.callSid,
+            "calls from this number:",
+            record.calls,
+          );
           break;
         }
         case "prompt": {
