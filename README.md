@@ -24,23 +24,32 @@ Each one pushes her further: guarded, rattled, cornered, broken. Insult her thre
 
 ## Run it
 
-Needs Node 20+, a Twilio account with a voice number (Conversation Relay needs a paid or promo-upgraded account), a Gemini API key and ngrok.
+Needs [Bun](https://bun.sh), a Twilio account with a voice number (Conversation Relay needs a paid or promo-upgraded account), a Gemini API key and ngrok. Bun loads `.env` by itself.
 
 ```bash
-npm install
+bun install
 cp .env.example .env     # add GOOGLE_API_KEY, then NGROK_URL after the next step
 ngrok http 8080          # copy the host into NGROK_URL
-npm start
+bun start
 ```
 
 In the Twilio console set your number's "A call comes in" webhook to `https://YOUR-HOST/twiml` (HTTP POST), then call it.
 
+## Run it with Docker
+
+```bash
+cp .env.example .env     # fill in GOOGLE_API_KEY and NGROK_URL
+docker compose up --build
+```
+
+Caller memory is saved in `./data`, so it survives restarts. Run ngrok on your machine (`ngrok http 8080`) so Twilio can reach the container.
+
 ## Test without a phone
 
 ```bash
-npm run chat                  # talk to Marta in the terminal
-npm run chat camera ledger    # start with those clues already shown
-npm test                      # game-state tests
+bun run chat                  # talk to Marta in the terminal
+bun run chat camera ledger    # start with those clues already shown
+bun test                      # game-state tests
 ```
 
 ## Safety for a public demo
