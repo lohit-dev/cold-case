@@ -1,0 +1,11 @@
+services:
+  cold-case-line:
+    build: .
+    ports:
+      - "8080:8080"
+    env_file: .env
+    environment:
+      PORT: "8080"
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
