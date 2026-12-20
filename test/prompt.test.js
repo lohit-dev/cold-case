@@ -17,6 +17,12 @@ test("the secret is not in her prompt before the final stage", function () {
   expect(broken).toContain("Daniel Crane");
 });
 
+test("early on she names the kinds of proof without revealing what they show", function () {
+  const early = buildSystemPrompt(createGameState({ calls: 1, evidence: [], solved: false }));
+  expect(early).toContain("camera footage, paperwork, phone records");
+  expect(early).not.toContain("umbrella");
+});
+
 test("the prompt lists the evidence already shown", function () {
   const prompt = buildSystemPrompt(createGameState({ calls: 1, evidence: ["ledger"], solved: false }));
   expect(prompt).toContain("duplicate ledger");

@@ -25,6 +25,10 @@ export const config = {
   get model() {
     return env("GEMINI_MODEL", "gemini-3.5-flash-lite");
   },
+  // Voice of the Chief, who briefs the caller before Marta picks up.
+  get narratorVoice() {
+    return env("NARRATOR_VOICE", "Polly.Matthew-Neural");
+  },
   get ttsProvider() {
     return env("TTS_PROVIDER", "ElevenLabs");
   },

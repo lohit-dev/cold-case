@@ -6,13 +6,15 @@ Built with Twilio Conversation Relay and Google Gemini for the Twilio Voice AI H
 
 ## How it plays
 
-Call the number. Marta answers, guarded and irritated. Press her with evidence and she cracks. There are three pieces to find and present:
+You are the detective. Call the number and the Chief briefs you first: Edmund Crane, owner of Crane Ferry Line, was found dead at the end of Pier Nine, and his bookkeeper Marta Voss swears she was home all night. Then Marta picks up, guarded and irritated.
 
-1. The harbor camera footage
-2. The duplicate ledger
-3. The phone records
+You hold three files, and the Chief tells you what is in them:
 
-Each one pushes her further: guarded, rattled, cornered, broken. Insult her three times and she hangs up. Call back and she remembers you and what you have already shown her.
+1. **Harbor camera footage** of a yellow umbrella at Pier Nine at nine forty
+2. **Edmund's duplicate ledger** with years of small withdrawals in her handwriting
+3. **Phone records** showing she called Edmund's nephew, Daniel Crane, at ten oh five that night
+
+Talk to her like you would to anyone. Ask questions, press her, bluff. She gives ground when you tell her you hold one of the files, and each one pushes her further: guarded, rattled, cornered, broken. Insult her three times and she hangs up. Call back and she remembers you and what you have already shown her.
 
 ## How it works
 

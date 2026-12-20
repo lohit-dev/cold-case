@@ -8,7 +8,7 @@ export const TOOL_DECLARATIONS = [
       {
         name: "present_evidence",
         description:
-          "Call this when the caller clearly states they HAVE one specific piece of evidence. Not for guesses or questions.",
+          "Call this when the caller says they HAVE one kind of evidence against Marta, even with no details. Not for bare accusations, guesses or questions.",
         parameters: {
           type: Type.OBJECT,
           properties: {
@@ -16,7 +16,7 @@ export const TOOL_DECLARATIONS = [
               type: Type.STRING,
               enum: CLUE_IDS,
               description:
-                "camera = harbor camera footage of the yellow umbrella. ledger = the duplicate ledger showing the withdrawals. phone_log = phone records of her call to Daniel Crane.",
+                "camera = harbor camera footage or any video of her. ledger = a ledger, books or paperwork showing money taken. phone_log = phone records or call logs showing her calls.",
             },
           },
           required: ["clue_id"],
