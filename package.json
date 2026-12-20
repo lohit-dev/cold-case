@@ -1,12 +1,12 @@
 {
-  "name": "cold-case-line",
+  "name": "cold-case",
   "version": "0.1.0",
-  "description": "Voice-first detective phone line: interrogate Marta Voss over a real call (Twilio Conversation Relay + Gemini)",
-  "main": "server.js",
+  "description": "A detective story you play over a real phone call. Interrogate Marta Voss on a live line (Twilio Conversation Relay + Gemini).",
+  "main": "src/index.js",
   "scripts": {
     "test": "bun test",
-    "start": "bun server.js",
-    "chat": "bun chat.js"
+    "start": "bun src/index.js",
+    "chat": "bun src/cli/chat.js"
   },
   "keywords": [],
   "author": "",

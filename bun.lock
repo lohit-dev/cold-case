@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "cold-case-line",
+      "name": "cold-case",
       "dependencies": {
         "@fastify/formbody": "^9.0.2",
         "@fastify/websocket": "^11.3.8",

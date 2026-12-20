@@ -18,4 +18,4 @@ USER bun
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s \
   CMD bun -e "fetch('http://localhost:8080/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
 
-CMD ["bun", "server.js"]
+CMD ["bun", "src/index.js"]

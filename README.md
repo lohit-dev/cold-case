@@ -1,4 +1,4 @@
-# Cold Case Line
+# Cold Case
 
 A detective story you play over a real phone call. You are the detective. Marta Voss, bookkeeper of Crane Ferry Line, was the last person to see her boss alive, and she is lying about where she was that night.
 
@@ -17,10 +17,14 @@ Each one pushes her further: guarded, rattled, cornered, broken. Insult her thre
 ## How it works
 
 - Twilio answers the call and runs speech-to-text, text-to-speech and interruption handling (Conversation Relay).
-- `server.js` is a Fastify WebSocket server that exchanges text with Twilio.
-- `brain.js` streams replies from Gemini and runs three tools: `present_evidence`, `caller_was_abusive`, `end_call`.
-- The game state lives in code, not in the model. `case.js` only adds the truth to Marta's prompt at the final stage, so she cannot leak what she has not been told.
-- `memory.js` keeps a small JSON record per phone number, which is how she remembers returning callers.
+- `src/server/` handles Twilio's webhook and Conversation Relay WebSocket.
+- `src/ai/` streams replies from Gemini and runs three tools: `present_evidence`, `caller_was_abusive`, `end_call`.
+- The game state lives in code, not in the model. `src/case/` only adds the truth to Marta's prompt at the final stage, so she cannot leak what she has not been told.
+- `src/memory/` keeps a small JSON record per phone number, which is how she remembers returning callers.
+
+## Project structure
+
+`src/index.js` starts the server; `src/config.js` reads environment settings. The `src/case/`, `src/game/`, `src/ai/`, `src/memory/`, and `src/server/` directories contain the story, game rules, Gemini integration, caller memory, and HTTP/WebSocket handling. `src/cli/chat.js` provides text-only play, and `test/` contains tests that do not call Gemini.
 
 ## Run it
 
@@ -28,8 +32,8 @@ Needs [Bun](https://bun.sh), a Twilio account with a voice number (Conversation 
 
 ```bash
 bun install
-cp .env.example .env     # add GOOGLE_API_KEY, then NGROK_URL after the next step
-ngrok http 8080          # copy the host into NGROK_URL
+cp .env.example .env     # add GOOGLE_API_KEY, then PUBLIC_HOST after the next step
+ngrok http 8080          # copy the host (without https://) into PUBLIC_HOST
 bun start
 ```
 
@@ -38,7 +42,7 @@ In the Twilio console set your number's "A call comes in" webhook to `https://YO
 ## Run it with Docker
 
 ```bash
-cp .env.example .env     # fill in GOOGLE_API_KEY and NGROK_URL
+cp .env.example .env     # fill in GOOGLE_API_KEY and PUBLIC_HOST
 docker compose up --build
 ```
 

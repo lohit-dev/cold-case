@@ -1,0 +1,73 @@
+// One phone conversation: history, tool rounds and interruptions.
+import { buildSystemPrompt } from "../case/prompt.js";
+import { applyTool } from "../game/tools.js";
+import { streamReply } from "./gemini.js";
+
+// A reply can need a few rounds: speak, call a tool, then speak again.
+const MAX_ROUNDS = 4;
+
+export function createConversation(game, openingLine) {
+  return { game, openingLine, history: [], turn: 0, cut: "", ended: false };
+}
+
+function runTools(convo, calls) {
+  const parts = [];
+  for (const call of calls) {
+    const outcome = applyTool(convo.game, call.name, call.args);
+    if (outcome.end) convo.ended = true;
+    parts.push({
+      functionResponse: { id: call.id, name: call.name, response: { output: outcome.output } },
+    });
+  }
+  return { role: "user", parts };
+}
+
+// The caller talked over Marta: keep only what she got to say before being cut off.
+function rememberSpoken(convo, partial) {
+  let spoken = partial;
+  if (convo.cut) {
+    const at = partial.indexOf(convo.cut);
+    if (at !== -1) spoken = partial.slice(0, at + convo.cut.length);
+  }
+  convo.cut = "";
+  if (!spoken) return;
+  convo.history.push({ role: "model", parts: [{ text: spoken }] });
+}
+
+// One caller utterance in, Marta's spoken words out through onText.
+export async function takeTurn(convo, userText, onText) {
+  convo.turn += 1;
+  const myTurn = convo.turn;
+  convo.cut = "";
+  convo.history.push({ role: "user", parts: [{ text: userText }] });
+
+  for (let round = 0; round < MAX_ROUNDS; round += 1) {
+    const reply = await streamReply({
+      history: convo.history,
+      systemPrompt: buildSystemPrompt(convo.game, convo.openingLine),
+      isCancelled: function () {
+        return convo.turn !== myTurn;
+      },
+      onText,
+    });
+
+    if (reply.cancelled) {
+      rememberSpoken(convo, reply.text);
+      return { ended: false };
+    }
+    if (reply.parts.length === 0) break;
+
+    convo.history.push({ role: "model", parts: reply.parts });
+    if (reply.calls.length === 0) break;
+
+    convo.history.push(runTools(convo, reply.calls));
+    if (convo.ended) break;
+  }
+  return { ended: convo.ended };
+}
+
+// Cancels the turn that is currently streaming.
+export function interrupt(convo, utteranceUntilInterrupt) {
+  convo.cut = utteranceUntilInterrupt || "";
+  convo.turn += 1;
+}
