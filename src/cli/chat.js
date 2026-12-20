@@ -14,12 +14,17 @@ const openingLine = greetingFor({ calls: 0, solved: false });
 const convo = createConversation(createGameState({ calls: 1, evidence, solved: false }), openingLine);
 
 const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+let closed = false;
+rl.on("close", function () {
+  closed = true;
+});
 
 console.log("You are the detective. Talk normally. /state shows the game state, /quit exits.");
 console.log("Evidence you can claim to hold: " + CLUE_IDS.join(", ") + "\n");
 console.log("Marta: " + openingLine + "\n");
 
 function ask() {
+  if (closed) return;
   rl.question("You: ", async function (line) {
     const text = line.trim();
     if (text === "/quit") return rl.close();
