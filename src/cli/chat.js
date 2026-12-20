@@ -3,6 +3,7 @@
 //   bun run chat camera ledger    start with those clues already shown
 import readline from "node:readline";
 import { createConversation, takeTurn } from "../ai/conversation.js";
+import { briefingFor } from "../case/briefing.js";
 import { CLUE_IDS } from "../case/clues.js";
 import { greetingFor } from "../case/greeting.js";
 import { createGameState } from "../game/state.js";
@@ -21,6 +22,7 @@ rl.on("close", function () {
 
 console.log("You are the detective. Talk normally. /state shows the game state, /quit exits.");
 console.log("Evidence you can claim to hold: " + CLUE_IDS.join(", ") + "\n");
+console.log("Chief: " + briefingFor({ calls: 0, solved: false }) + "\n");
 console.log("Marta: " + openingLine + "\n");
 
 function ask() {
