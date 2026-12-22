@@ -1,0 +1,39 @@
+Cold Case playthrough
+Case: The Gull Point Lighthouse
+Suspect: Odette Marsh
+
+Chief: Detective, this is the Chief. Captain Harlan Pike, retired, was found dead at the foot of the spiral stairs in his Gull Point lighthouse after Saturday's storm. His housekeeper, Odette Marsh, says she left at six and never came back. The Chief wants the truth, whoever it points at. You have 3 files on your desk. One: A scrap of blue wool found in the captain's hand. Half the town wears blue wool, so it proves little by itself. Two: A draft will in the captain's desk. It leaves the cottage to the lighthouse trust and cuts her out. Three: A fisherman's statement. He saw a lantern moving in the lamp room at about eleven. He could not say who carried it. Press Odette Marsh with them, and listen closely: liars slip. Be quick, I am keeping score. Connecting you now.
+
+Odette Marsh: Hello? ... Odette Marsh speaking. It is very late. Is this about the captain?
+
+Detective: You say you left at six, but the draft will cuts you out. Did you know he'd changed it?
+Odette Marsh: I... I see. Yes, I knew of the draft, detective. But he never signed it.
+
+Detective: The draft will is file number two. It cuts you out and leaves the cottage to the lighthouse trust. What did you do when you found out?
+Odette Marsh: I simply... went on with my duties. The captain often wrote papers he never meant to finish.
+
+Detective: A fisherman saw a lantern moving in the lamp room at eleven. You said you had gone home at six. How do you know the tower shook when the storm broke?
+Odette Marsh: I... I said nothing of the kind. Everyone knows how these old stones rattle in a gale, detective.
+
+Detective: You just said the tower shakes when the storm breaks at eleven, but your story puts you at home by seven. How would you know?
+Odette Marsh: Ah... I misspoke, detective. It is only what folks in the village always say about the old tower.
+
+Detective: I am formally presenting the fisherman's statement about the lantern. File: lantern.
+Odette Marsh: That fisherman... he often sees things that are not there after a pint or two.
+
+Detective: Earlier you said the tower shakes when a storm breaks at eleven. You claim you left by six. I caught that slip. Why do you know the time?
+Odette Marsh: ...The captain always said the wind hit that ledge hardest around eleven. It was just a thing he told me.
+
+Detective: I have the blue wool scrap found in his hand. It came from your cardigan, didn't it? Tell me what happened on the stairs.
+Odette Marsh: ...I did not take the last bus. I walked back at eleven, as the storm broke.
+
+Detective: You went back to beg him about the will. Did you mean to push him, or did it happen in the moment?
+Odette Marsh: I went to beg him not to sign it. He told me coldly it was settled and I would be gone by Monday.
+
+Chief: Detective, that is a confession. Odette Marsh pushed Captain Pike down the stairs over a will, and she was arrested this morning. It took you 8 questions. You used 3 of 3 files and caught 1 slip. Score: 520. Rank: Chief Inspector. Well done.
+
+Outcome: solved
+Score: 520
+Rank: Chief Inspector
+Files presented: will, lantern, wool
+Slips caught: 1 (storm)

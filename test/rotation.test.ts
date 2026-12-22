@@ -87,7 +87,30 @@ test("the story chosen for the call is the one the socket receives", function ()
   useTempFiles();
   const chosen = assignForCall("CA-one", "+4");
   expect(takeAssignment("CA-one", "+4").id).toBe(chosen.id);
-  // taken once, so a second ask (a restart, say) picks again
-  const again = takeAssignment("CA-one", "+4");
-  expect(again.id).not.toBe(chosen.id);
+  // A retried TwiML request must preserve the story already in the briefing.
+  expect(assignForCall("CA-one", "+4").id).toBe(chosen.id);
+  expect(takeAssignment("CA-one", "+4").id).toBe(chosen.id);
+});
+
+test("simultaneous calls keep their stories when sockets connect out of order", function () {
+  useTempFiles();
+  const all = stories();
+  const first = assignForCall("CA-first", "+41");
+  const second = assignForCall("CA-second", "+42");
+
+  expect(first.id).toBe(all[0].id);
+  expect(second.id).toBe(all[1].id);
+  expect(takeAssignment("CA-second", "+42").id).toBe(second.id);
+  expect(takeAssignment("CA-first", "+41").id).toBe(first.id);
+});
+
+test("a repeated TwiML callback for one CallSid does not consume another story", function () {
+  useTempFiles();
+  const all = stories();
+  const first = assignForCall("CA-retry", "+43");
+  const retry = assignForCall("CA-retry", "+43");
+  const nextCall = assignForCall("CA-next", "+44");
+
+  expect(retry.id).toBe(first.id);
+  expect(nextCall.id).toBe(all[1].id);
 });
