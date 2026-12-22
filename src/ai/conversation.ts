@@ -101,7 +101,7 @@ export async function takeTurn(
     convo.history.push(runTools(convo, reply.calls));
     if (convo.ended) break;
   }
-  settleSlip(convo.game);
+  settleSlip(convo.game, spoken);
   if (spoken === "") sayFallback(convo, say);
   if (afterTurn(convo.game)) convo.ended = true;
   return { ended: convo.ended };

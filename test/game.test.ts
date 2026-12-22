@@ -7,12 +7,22 @@ import {
   scoreFor,
   summarize,
 } from "../src/game/ending.ts";
-import { dropSlip, queueSlip, settleSlip } from "../src/game/slips.ts";
+import {
+  dropSlip,
+  pendingSlip,
+  queueSlip,
+  settleSlip,
+} from "../src/game/slips.ts";
 import { createGameState } from "../src/game/state.ts";
 import { applyTool } from "../src/game/tools.ts";
 import { clueIds, stories, story } from "./helpers.ts";
 
 const pier = story("pier-nine");
+
+// Settles the queued slip as if her reply really contained it.
+function say(game: ReturnType<typeof createGameState>) {
+  settleSlip(game, "Well... " + (pendingSlip(game)?.cues[0] ?? "") + ".");
+}
 
 function fresh() {
   return createGameState(pier);
@@ -147,7 +157,7 @@ test("a queued slip shows in the prompt for that turn only", function () {
   queueSlip(game);
   expect(buildSystemPrompt(game)).toContain("THIS TURN ONLY");
   expect(buildSystemPrompt(game)).toContain(pier.slips[0].tell);
-  settleSlip(game);
+  say(game);
   const later = buildSystemPrompt(game);
   expect(later).not.toContain("THIS TURN ONLY");
   expect(later).toContain("slip_lamp");
@@ -157,14 +167,14 @@ test("slips are spaced out, in order, and run out", function () {
   const game = fresh();
   game.turns = 3;
   queueSlip(game);
-  settleSlip(game);
+  say(game);
   game.turns = 4;
   queueSlip(game);
   expect(game.slips.pending).toBeNull();
   game.turns = 6;
   queueSlip(game);
   expect(game.slips.pending).toBe("slip_coat");
-  settleSlip(game);
+  say(game);
   game.turns = 20;
   queueSlip(game);
   expect(game.slips.pending).toBeNull();
@@ -197,7 +207,7 @@ test("catching a slip needs it to have been said, and counts once", function () 
 
   game.turns = 3;
   queueSlip(game);
-  settleSlip(game);
+  say(game);
   const caught = applyTool(game, "catch_slip", { slip_id: "slip_lamp" });
   expect(caught.output).toBe(pier.slips[0].caught);
   expect(game.slips.caught).toEqual(["slip_lamp"]);
@@ -215,7 +225,33 @@ test("a caught slip leaves the prompt's open list", function () {
   const game = fresh();
   game.turns = 3;
   queueSlip(game);
-  settleSlip(game);
+  say(game);
   applyTool(game, "catch_slip", { slip_id: "slip_lamp" });
   expect(buildSystemPrompt(game)).not.toContain("slip_lamp");
+});
+
+test("a slip she skipped does not count, and is tried again", function () {
+  const game = fresh();
+  game.turns = 3;
+  queueSlip(game);
+  settleSlip(game, "I was home all evening, detective.");
+  expect(game.slips.spoken).toEqual([]);
+  expect(game.slips.pending).toBeNull();
+
+  expect(
+    applyTool(game, "catch_slip", { slip_id: "slip_lamp" }).output,
+  ).toContain("said nothing of the kind");
+  expect(game.slips.caught).toEqual([]);
+
+  game.turns = 4;
+  queueSlip(game);
+  expect(game.slips.pending).toBe("slip_lamp");
+});
+
+test("slip words are matched without caring about capitals", function () {
+  const game = fresh();
+  game.turns = 3;
+  queueSlip(game);
+  settleSlip(game, "That LAMP was dead.");
+  expect(game.slips.spoken).toEqual(["slip_lamp"]);
 });

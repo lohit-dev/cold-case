@@ -3,7 +3,7 @@
   "title": "The Marlowe Opera House",
   "briefing": {
     "intro": "Vivian Hale, the soprano, was found dead backstage at the Marlowe Opera House, hours after her opening night.",
-    "suspect": "Her understudy, Camille Ferrand, took the lead role the next day and says she left the theater at ten. The Chief wants the truth, whoever it points at."
+    "suspect": "Her understudy, Camille Ferrand, took the lead role the next day and says she left the theater at ten. I want the truth, whoever it points at."
   },
   "suspect": {
     "name": "Camille Ferrand",
@@ -74,12 +74,14 @@
     {
       "id": "slip_gown",
       "fromTurn": 3,
+      "cues": ["gown"],
       "tell": "Say in passing that it is sad to think of Vivian's green gown crumpled on the dressing room floor. Do not explain how you know.",
       "caught": "The caller caught you: you said Vivian's green gown was crumpled on her dressing room floor, but you claim you never went near that room. Stammer, then say everyone was talking about it. React the way your current stage allows."
     },
     {
       "id": "slip_lilies",
       "fromTurn": 6,
+      "cues": ["lilies", "perfume"],
       "tell": "Say as an aside that you cannot stand the smell of lilies and spilled perfume anymore. Do not explain.",
       "caught": "The caller caught you: you mentioned lilies and spilled perfume, the smell of that corridor late at night, yet you say you were gone by ten. Go quiet, then say it was in the papers. React the way your current stage allows."
     }

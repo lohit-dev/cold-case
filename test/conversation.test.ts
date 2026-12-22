@@ -237,3 +237,21 @@ test("every story can be played from the first word to the confession", async fu
     expect(last.ended).toBe(true);
   }
 });
+
+test("a made-up slip is not counted when she never said it", async function () {
+  const convo = freshConversation();
+  convo.game.turns = 2;
+  script = [{ text: "I was home all evening, detective." }];
+  await takeTurn(convo, "Tell me about the storm", function () {});
+  expect(convo.game.slips.spoken).toEqual([]);
+
+  script = [
+    {
+      text: "I misspoke.",
+      call: { id: "5", name: "catch_slip", args: { slip_id: "slip_lamp" } },
+    },
+    { text: "I said nothing of the kind." },
+  ];
+  await takeTurn(convo, "You said the pier lamp was dead!", function () {});
+  expect(convo.game.slips.caught).toEqual([]);
+});

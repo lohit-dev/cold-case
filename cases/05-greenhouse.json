@@ -3,7 +3,7 @@
   "title": "The Orchid House",
   "briefing": {
     "intro": "Dr. Alma Reyes, a botanist, was found dead in the orchid house of the Fairmont Botanical Gardens early on Monday.",
-    "suspect": "Her lab assistant, Theo Lindqvist, says he left at eight on Sunday and never came back. The Chief wants the truth, whoever it points at."
+    "suspect": "Her lab assistant, Theo Lindqvist, says he left at eight on Sunday and never came back. I want the truth, whoever it points at."
   },
   "suspect": {
     "name": "Theo Lindqvist",
@@ -74,12 +74,14 @@
     {
       "id": "slip_door",
       "fromTurn": 3,
+      "cues": ["sticks", "stuck", "shoulder"],
       "tell": "Say in passing that the east door lock sticks late at night and you have to shoulder it open. Do not explain how you know.",
       "caught": "The caller caught you: you said the east door sticks late at night and needs a shoulder, but you claim you left at eight. Mumble that you have seen others do it. React the way your current stage allows."
     },
     {
       "id": "slip_misters",
       "fromTurn": 6,
+      "cues": ["mister"],
       "tell": "Say as an aside that the misters switch on at ten thirty and soak anyone standing by the orchid benches. Do not explain.",
       "caught": "The caller caught you: you said the misters soak anyone at the orchid benches at ten thirty, a time when you claim to have been home. Laugh nervously and say it is on the schedule. React the way your current stage allows."
     }

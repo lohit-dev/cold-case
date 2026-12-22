@@ -80,6 +80,7 @@ function checkSlip(raw: unknown, where: string): Slip {
   return {
     id: text(slip, "id", where),
     fromTurn: fromTurn as number,
+    cues: lines(slip, "cues", where),
     tell: text(slip, "tell", where),
     caught: text(slip, "caught", where),
   };

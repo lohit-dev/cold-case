@@ -32,12 +32,19 @@ export function queueSlip(game: GameState): void {
   game.slips.pending = slip.id;
 }
 
-// The turn finished, so the slip was said.
-export function settleSlip(game: GameState): void {
-  if (!game.slips.pending) return;
-  game.slips.spoken.push(game.slips.pending);
-  game.slips.lastTurn = game.turns;
+// The turn finished. The slip only counts if her words really contain it, because the
+// model may have skipped it. If it did, the slip is tried again next turn.
+export function settleSlip(game: GameState, said: string): void {
+  const slip = pendingSlip(game);
   game.slips.pending = null;
+  if (!slip) return;
+  const words = said.toLowerCase();
+  const wasSaid = slip.cues.some(function (cue) {
+    return words.includes(cue.toLowerCase());
+  });
+  if (!wasSaid) return;
+  game.slips.spoken.push(slip.id);
+  game.slips.lastTurn = game.turns;
 }
 
 // The turn was cancelled, so the slip may not have been heard. It is tried again next turn.

@@ -3,7 +3,7 @@
   "title": "The Sundown Motel",
   "briefing": {
     "intro": "Ray Delacroix, a traveling salesman, was found dead in room twelve of the Sundown Motel on the highway, the morning after a storm.",
-    "suspect": "The night clerk, Pete Okafor, says he never left the front desk. The Chief wants the truth, whoever it points at."
+    "suspect": "The night clerk, Pete Okafor, says he never left the front desk. I want the truth, whoever it points at."
   },
   "suspect": {
     "name": "Pete Okafor",
@@ -74,12 +74,14 @@
     {
       "id": "slip_chain",
       "fromTurn": 3,
+      "cues": ["chain"],
       "tell": "Say as a casual aside that it is a shame the chain lock on room twelve's door was hanging loose. Do not explain how you know.",
       "caught": "The caller caught you: you said the chain lock on room twelve was hanging loose, a detail the police never gave out, though you claim you never went near that room. Laugh too late and say it was a lucky guess. React the way your current stage allows."
     },
     {
       "id": "slip_boots",
       "fromTurn": 6,
+      "cues": ["boots"],
       "tell": "Say in passing that you had to dry your boots on the heater all night after the rain. Do not explain.",
       "caught": "The caller caught you: you said you dried wet boots all night, yet you claim you never left the dry front desk. Shrug it off with a joke that falls flat. React the way your current stage allows."
     }

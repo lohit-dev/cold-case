@@ -207,3 +207,29 @@ test("the loader reads files in name order and rejects bad folders", function ()
     loadStories(dups);
   }).toThrow("twice");
 });
+
+test("every slip has cue words that really appear in what she is told to say", function () {
+  for (const s of stories())
+    for (const slip of s.slips) {
+      const tell = slip.tell.toLowerCase();
+      expect(
+        slip.cues.some(function (cue) {
+          return tell.includes(cue.toLowerCase());
+        }),
+      ).toBe(true);
+    }
+});
+
+test("the Chief speaks as himself", function () {
+  for (const s of stories()) {
+    expect(briefingFor(s, { calls: 0 })).not.toContain("The Chief wants");
+  }
+});
+
+test("the validator rejects a slip with no cue words", function () {
+  const bad = good();
+  (bad.slips as { cues: string[] }[])[0].cues = [];
+  expect(function () {
+    validateStory(bad, "x.json");
+  }).toThrow("cues");
+});

@@ -3,7 +3,7 @@
   "title": "The Gull Point Lighthouse",
   "briefing": {
     "intro": "Captain Harlan Pike, retired, was found dead at the foot of the spiral stairs in his Gull Point lighthouse after Saturday's storm.",
-    "suspect": "His housekeeper, Odette Marsh, says she left at six and never came back. The Chief wants the truth, whoever it points at."
+    "suspect": "His housekeeper, Odette Marsh, says she left at six and never came back. I want the truth, whoever it points at."
   },
   "suspect": {
     "name": "Odette Marsh",
@@ -59,7 +59,7 @@
       "label": "a draft will in the captain's desk that cuts her out of the cottage",
       "briefing": "A draft will in the captain's desk. It leaves the cottage to the lighthouse trust and cuts her out.",
       "claim": "a will, legal paperwork or documents about the captain's property",
-      "reaction": "The caller says they have the captain's draft will, which leaves the cottage to the lighthouse trust and cuts you out. Your motive is exposed. React the way your current stage allows."
+      "reaction": "The caller says they have the captain's draft will, which leaves the cottage to the lighthouse trust and cuts you out. React the way your current stage allows."
     },
     {
       "id": "lantern",
@@ -74,12 +74,14 @@
     {
       "id": "slip_storm",
       "fromTurn": 3,
+      "cues": ["shake", "shook", "shaking", "rattle"],
       "tell": "Say in passing that the whole tower shakes when a storm breaks at eleven, the way it did that night. Never say you were there.",
       "caught": "The caller caught you: you said the tower shook when the storm broke at eleven, but you claim you were home by seven. Pause, then say the captain used to tell you about it. React the way your current stage allows."
     },
     {
       "id": "slip_stove",
       "fromTurn": 6,
+      "cues": ["stove"],
       "tell": "Say as an aside that the captain forgot to bank the lamp room stove, so the room must have been boiling hot. Do not explain.",
       "caught": "The caller caught you: you knew the lamp room stove was still burning, yet you say you left at six. Say the captain always forgot it, but your voice thins. React the way your current stage allows."
     }

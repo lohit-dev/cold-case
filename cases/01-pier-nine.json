@@ -74,12 +74,14 @@
     {
       "id": "slip_lamp",
       "fromTurn": 3,
+      "cues": ["lamp"],
       "tell": "While complaining about the storm, say as a casual aside that the lamp at the end of the pier had been dead for weeks. Do not explain how you know.",
       "caught": "The caller caught you: you said the pier lamp was dead, and only someone who had been out there would know. Stumble, then grab for a weak excuse, like gossip in the harbor. React the way your current stage allows."
     },
     {
       "id": "slip_coat",
       "fromTurn": 6,
+      "cues": ["coat", "mud"],
       "tell": "Say in passing that you will never get the smell of harbor mud out of your good coat. Do not explain.",
       "caught": "The caller caught you: you were home all night, yet your good coat smells of harbor mud. Go quiet for a moment, then say the coat is old. React the way your current stage allows."
     }

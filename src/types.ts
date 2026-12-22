@@ -14,6 +14,7 @@ export interface Clue {
 export interface Slip {
   id: string;
   fromTurn: number; // earliest caller turn at which it may be worked in
+  cues: string[]; // words that show the slip was really said (any one of them)
   tell: string; // what the suspect lets out, as a casual aside
   caught: string; // how the suspect reacts once the caller pounces on it
 }
