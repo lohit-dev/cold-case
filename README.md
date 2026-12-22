@@ -1,41 +1,53 @@
 # Cold Case
 
-A detective story you play over a real phone call. You are the detective. Marta Voss, bookkeeper of Crane Ferry Line, was the last person to see her boss alive, and she is lying about where she was that night.
+A detective story you play over a real phone call. You are the detective, a suspect picks up in the middle of the night, and you have to make them talk.
 
 Built with Twilio Conversation Relay and Google Gemini for the Twilio Voice AI Hackathon (Track 2: The Voice-First NPC).
 
 ## How it plays
 
-You are the detective. Call the number and the Chief briefs you first: Edmund Crane, owner of Crane Ferry Line, was found dead at the end of Pier Nine, and his bookkeeper Marta Voss swears she was home all night. Then Marta picks up, guarded and irritated.
+Call the number and the Chief briefs you: who died, who the suspect is, and the three files on your desk. Then the suspect picks up, guarded and irritated. Talk to them like you would to anyone: ask, press, bluff. Each file you say you hold pushes them further (guarded, rattled, cornered, broken). Insult them three times and they hang up.
 
-You hold three files, and the Chief tells you what is in them:
+Two more things to know:
 
-1. **Harbor camera footage** of a yellow umbrella at Pier Nine at nine forty
-2. **Edmund's duplicate ledger** with years of small withdrawals in her handwriting
-3. **Phone records** showing she called Edmund's nephew, Daniel Crane, at ten oh five that night
+- **Liars slip.** Now and then a suspect lets something out that contradicts their story. Pounce on it ("how do you know the lamp was dead?") for 50 bonus points.
+- **You do not know who did it.** In some stories the suspect did it, in others they are hiding something else and know who did.
 
-Talk to her like you would to anyone. Ask questions, press her, bluff. She gives ground when you tell her you hold one of the files, and each one pushes her further: guarded, rattled, cornered, broken. Insult her three times and she hangs up. Call back and she remembers you and what you have already shown her.
+Every call is a different story. Stories rotate round robin, so every caller is treated the same, and nobody gets the story they just played: if you fail, call again and you get a new suspect and new evidence.
+
+| Story                   | Suspect         |
+| ----------------------- | --------------- |
+| The Pier Nine Case      | Marta Voss      |
+| Gull Point Lighthouse   | Odette Marsh    |
+| The Marlowe Opera House | Camille Ferrand |
+| The Sundown Motel       | Pete Okafor     |
+| The Orchid House        | Theo Lindqvist  |
 
 ## Endings and score
 
-The Chief wraps up the case when the call ends, and what he says depends on how it went.
+The Chief wraps up the case when the call ends, in words written for that story.
 
-| Ending          | How you get it                                                                                                            |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| **Solved**      | Show all three files. Marta confesses, you get one follow-up question, then the line closes and Daniel Crane is arrested. |
-| **Hung up**     | Insult her three times. She calls her solicitor and the case goes cold.                                                   |
-| **Walked away** | She ends the call before you have proof. Daniel Crane walks free.                                                         |
-| **Out of time** | The call hits its time cap. The trail goes cold.                                                                          |
+| Ending          | How you get it                                                                   |
+| --------------- | -------------------------------------------------------------------------------- |
+| **Solved**      | Show all three files. They confess, you get one follow-up, then the line closes. |
+| **Hung up**     | Insult them three times.                                                         |
+| **Walked away** | They end the call before you have proof.                                         |
+| **Out of time** | The call hits its time cap.                                                      |
 
-Score: 100 points per file you show, plus 100 and a speed bonus (10 points for each question under 15) if you solve it, minus 50 for each insult. Solve it in at most 8 questions for Chief Inspector, in at most 12 for Senior Detective, otherwise Detective.
+Score: 100 points per file, 50 per caught slip, plus 100 and a speed bonus (10 points for each question under 15) if you solve it, minus 50 for each insult. Solved with 520 points or more: Chief Inspector. 420 or more: Senior Detective. Otherwise Detective.
+
+## Add a story
+
+Stories are plain JSON files in `cases/`, played in file name order. Copy one, change it, and restart. The server checks every story at startup and tells you what is wrong. Each story needs three clues, two slips, a secret tied to one clue, the truth for the final stage, and an ending for each outcome. Spell out numbers, because everything is spoken aloud.
 
 ## How it works
 
 - Twilio answers the call and runs speech-to-text, text-to-speech and interruption handling (Conversation Relay).
 - `src/server/` handles Twilio's webhook and Conversation Relay WebSocket.
-- `src/ai/` streams replies from Gemini and runs three tools: `present_evidence`, `caller_was_abusive`, `end_call`.
-- The game state lives in code, not in the model. `src/case/` only adds the truth to Marta's prompt at the final stage, so she cannot leak what she has not been told.
-- `src/memory/` keeps a small JSON record per phone number, which is how she remembers returning callers.
+- `src/ai/` streams replies from Gemini and runs four tools: `present_evidence`, `catch_slip`, `caller_was_abusive`, `end_call`.
+- The game state lives in code, not in the model. `src/case/` only adds the truth to the suspect's prompt at the final stage, and the code decides when a slip is due.
+- `src/game/rotation.ts` and `assign.ts` hand out stories round robin. The pointer is kept in `data/rotation.json`.
+- `src/memory/` keeps a small JSON record per phone number: calls, last story and results. It is written when a call starts and ends, never during a turn, to keep replies fast.
 
 ## Project structure
 
@@ -61,14 +73,15 @@ cp .env.example .env     # fill in GOOGLE_API_KEY and PUBLIC_HOST
 docker compose up --build
 ```
 
-Caller memory is saved in `./data`, so it survives restarts. Run ngrok on your machine (`ngrok http 8080`) so Twilio can reach the container.
+Caller memory and the story rotation are saved in `./data`, so they survive restarts. Run ngrok on your machine (`ngrok http 8080`) so Twilio can reach the container.
 
 ## Test without a phone
 
 ```bash
-bun run chat                  # talk to Marta in the terminal
-bun run chat camera ledger    # start with those clues already shown
-bun test                      # game-state tests
+bun run chat --list             # list the stories
+bun run chat gull-point         # talk to a suspect in the terminal
+bun run chat gull-point will    # start with that file already shown
+bun test                        # all tests, no Gemini or Twilio needed
 ```
 
 ## Formatting

@@ -1,22 +1,29 @@
-// Game state for one call. It lives in code, not in the model, so Marta cannot be talked past a stage.
-import type { CallerRecord, ClueId, GameState } from "../types.ts";
+// Game state for one call. It lives in code, not in the model, so the suspect cannot be talked past a stage.
+import { findClue } from "../case/story.ts";
+import type { GameState, Story } from "../types.ts";
 
 export const FINAL_STAGE = 4;
 export const MAX_ABUSE = 3;
 
-export function stageFor(evidence: readonly ClueId[]): number {
+export function stageFor(evidence: readonly string[]): number {
   return Math.min(FINAL_STAGE, 1 + evidence.length);
 }
 
-// record is what we remember about this caller from earlier calls.
-export function createGameState(record: CallerRecord): GameState {
+// evidence lets the text chat start with some files already shown.
+export function createGameState(
+  story: Story,
+  evidence: string[] = [],
+): GameState {
+  const shown = evidence.filter(function (id, index) {
+    return findClue(story, id) !== undefined && evidence.indexOf(id) === index;
+  });
   return {
-    stage: stageFor(record.evidence),
-    evidence: record.evidence.slice(),
+    story,
+    stage: stageFor(shown),
+    evidence: shown,
     abuse: 0,
-    solved: record.solved,
-    calls: record.calls,
     turns: 0, // what the caller has said this call
-    finalTurns: 0, // turns spent after she broke
+    finalTurns: 0, // turns spent after the suspect broke
+    slips: { pending: null, spoken: [], caught: [], lastTurn: 0 },
   };
 }

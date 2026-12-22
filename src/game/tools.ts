@@ -1,18 +1,18 @@
-// What happens in the game when Marta calls a tool.
-// Each handler changes the state and returns a note telling Marta how to react.
-import { CLUES } from "../case/clues.ts";
-import { FINAL_STAGE, MAX_ABUSE, stageFor } from "./state.ts";
-import { isClueId, type GameState, type ToolResult } from "../types.ts";
+// What happens in the game when the suspect calls a tool.
+// Each handler changes the state and returns a note telling her how to react.
+import { findClue } from "../case/story.ts";
+import { catchSlip } from "./slips.ts";
+import { MAX_ABUSE, stageFor } from "./state.ts";
+import type { GameState, ToolResult } from "../types.ts";
 
 function presentEvidence(game: GameState, args: unknown): ToolResult {
   const id =
     typeof args === "object" && args !== null && "clue_id" in args
       ? args.clue_id
       : undefined;
-  if (!isClueId(id))
-    return { output: "Marta knows of no such evidence.", end: false };
-  const clue = CLUES[id];
-  if (game.evidence.includes(id)) {
+  const clue = findClue(game.story, id);
+  if (!clue) return { output: "You know of no such evidence.", end: false };
+  if (game.evidence.includes(clue.id)) {
     return {
       output:
         "The caller already showed you this. Snap at them for repeating themselves.",
@@ -20,9 +20,8 @@ function presentEvidence(game: GameState, args: unknown): ToolResult {
     };
   }
 
-  game.evidence.push(id);
+  game.evidence.push(clue.id);
   game.stage = stageFor(game.evidence);
-  game.solved = game.stage === FINAL_STAGE;
   return { output: clue.reaction, end: false };
 }
 
@@ -47,6 +46,7 @@ function endCall(): ToolResult {
 const HANDLERS: Record<string, (game: GameState, args: unknown) => ToolResult> =
   {
     present_evidence: presentEvidence,
+    catch_slip: catchSlip,
     caller_was_abusive: reportAbuse,
     end_call: endCall,
   };

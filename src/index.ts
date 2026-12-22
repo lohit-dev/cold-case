@@ -1,4 +1,5 @@
 import { config } from "./config.ts";
+import { getStories } from "./case/library.ts";
 import { buildApp } from "./server/app.ts";
 
 const app = buildApp();
@@ -9,4 +10,12 @@ console.log(
     ", Twilio connects to wss://" +
     config.publicHost +
     "/ws",
+);
+console.log(
+  "Stories in rotation:",
+  getStories()
+    .map(function (story) {
+      return story.id;
+    })
+    .join(", "),
 );

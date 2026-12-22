@@ -1,6 +1,7 @@
 // One phone conversation: history, tool rounds and interruptions.
 import { buildSystemPrompt } from "../case/prompt.ts";
 import { afterTurn } from "../game/ending.ts";
+import { dropSlip, queueSlip, settleSlip } from "../game/slips.ts";
 import { applyTool } from "../game/tools.ts";
 import { streamReply } from "./gemini.ts";
 import type { Content, FunctionCall } from "@google/genai";
@@ -8,6 +9,10 @@ import type { Conversation, GameState } from "../types.ts";
 
 // A reply can need a few rounds: speak, call a tool, then speak again.
 const MAX_ROUNDS = 4;
+
+// A phone line must never go silent, even if the model sends nothing.
+export const GOODBYE_LINE = "We are done here, detective. Goodnight.";
+export const REPEAT_LINE = "Hm? Say that again, detective.";
 
 export function createConversation(
   game: GameState,
@@ -44,6 +49,15 @@ function rememberSpoken(convo: Conversation, partial: string): void {
   convo.history.push({ role: "model", parts: [{ text: spoken }] });
 }
 
+// Nothing was said this turn: say a line so the caller is not left in silence.
+function sayFallback(convo: Conversation, say: (token: string) => void): void {
+  const line = convo.ended ? GOODBYE_LINE : REPEAT_LINE;
+  say(line);
+  const last = convo.history[convo.history.length - 1];
+  if (last && last.role === "user")
+    convo.history.push({ role: "model", parts: [{ text: line }] });
+}
+
 // One caller utterance in, Marta's spoken words out through onText.
 export async function takeTurn(
   convo: Conversation,
@@ -55,18 +69,27 @@ export async function takeTurn(
   const myTurn = convo.turn;
   convo.cut = "";
   convo.history.push({ role: "user", parts: [{ text: userText }] });
+  queueSlip(convo.game);
+
+  let spoken = "";
+  function say(token: string): void {
+    spoken += token;
+    onText(token);
+  }
 
   for (let round = 0; round < MAX_ROUNDS; round += 1) {
     const reply = await streamReply({
       history: convo.history,
       systemPrompt: buildSystemPrompt(convo.game, convo.openingLine),
+      story: convo.game.story,
       isCancelled: function () {
         return convo.turn !== myTurn;
       },
-      onText,
+      onText: say,
     });
 
     if (reply.cancelled) {
+      dropSlip(convo.game);
       rememberSpoken(convo, reply.text);
       return { ended: false };
     }
@@ -78,6 +101,8 @@ export async function takeTurn(
     convo.history.push(runTools(convo, reply.calls));
     if (convo.ended) break;
   }
+  settleSlip(convo.game);
+  if (spoken === "") sayFallback(convo, say);
   if (afterTurn(convo.game)) convo.ended = true;
   return { ended: convo.ended };
 }

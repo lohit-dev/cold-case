@@ -1,6 +1,5 @@
-// What the Chief says when the call is over, one ending per outcome.
-import { CLUE_IDS } from "./clues.ts";
-import type { GameSummary, Outcome, Rank } from "../types.ts";
+// What the Chief says when the call is over: the story's own ending for the outcome, then the score.
+import type { GameSummary, Outcome, Rank, Story } from "../types.ts";
 
 export const RANKS: Rank[] = [
   "Rookie",
@@ -9,55 +8,40 @@ export const RANKS: Rank[] = [
   "Chief Inspector",
 ];
 
-function filesLine(summary: GameSummary): string {
-  return (
+export const OUTCOMES: Outcome[] = [
+  "solved",
+  "hung_up",
+  "walked_away",
+  "timed_out",
+];
+
+function plural(count: number, word: string): string {
+  return count + " " + word + (count === 1 ? "" : "s");
+}
+
+function statsLine(story: Story, summary: GameSummary): string {
+  const line =
     "You used " +
     summary.files +
     " of " +
-    CLUE_IDS.length +
-    " files. Score: " +
+    story.clues.length +
+    " files and caught " +
+    plural(summary.slips, "slip") +
+    ". Score: " +
     summary.points +
-    "."
+    ".";
+  if (summary.outcome !== "solved") return line;
+  return (
+    "It took you " +
+    plural(summary.turns, "question") +
+    ". " +
+    line +
+    " Rank: " +
+    summary.rank +
+    ". Well done."
   );
 }
 
-const ENDINGS: Record<Outcome, (summary: GameSummary) => string> = {
-  solved: function (summary: GameSummary) {
-    return (
-      "Detective, that is a confession. Daniel Crane was arrested this morning. " +
-      "You broke Marta in " +
-      summary.turns +
-      " questions. " +
-      filesLine(summary) +
-      " Rank: " +
-      summary.rank +
-      ". Well done."
-    );
-  },
-  hung_up: function (summary: GameSummary) {
-    return (
-      "Detective, Marta Voss hung up and called her solicitor. Without her, the case goes cold. " +
-      filesLine(summary) +
-      " Keep your temper next time."
-    );
-  },
-  walked_away: function (summary: GameSummary) {
-    return (
-      "Detective, Marta Voss ended the call. Without proof she will not talk, and Daniel Crane walks free. " +
-      filesLine(summary) +
-      " Come back with the files."
-    );
-  },
-  timed_out: function (summary: GameSummary) {
-    return (
-      "Detective, we are out of time. The trail goes cold and Daniel Crane walks free. " +
-      filesLine(summary)
-    );
-  },
-};
-
-export const OUTCOMES = Object.keys(ENDINGS) as Outcome[];
-
-export function outroFor(summary: GameSummary): string {
-  return ENDINGS[summary.outcome](summary);
+export function outroFor(story: Story, summary: GameSummary): string {
+  return story.endings[summary.outcome] + " " + statsLine(story, summary);
 }

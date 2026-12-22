@@ -9,11 +9,12 @@ import type {
 } from "../types.ts";
 
 const POINTS_PER_FILE = 100;
+const POINTS_PER_SLIP = 50;
 const SOLVED_BONUS = 100;
 const SPEED_BUDGET = 15; // questions
 const SPEED_POINTS = 10; // per question left in the budget
 const ABUSE_PENALTY = 50;
-const CHIEF_SCORE = 460;
+const CHIEF_SCORE = 520;
 const SENIOR_SCORE = 420;
 const TURNS_AFTER_BREAKING = 2; // she confesses, the caller gets one follow-up, then the line closes
 
@@ -28,7 +29,7 @@ export function afterTurn(game: GameState): boolean {
   return game.finalTurns >= TURNS_AFTER_BREAKING;
 }
 
-// reason is why the call is closing: "ended" (Marta or the game closed it) or "timeout".
+// reason is why the call is closing: "ended" (the suspect or the game closed it) or "timeout".
 export function decideOutcome(game: GameState, reason: CallReason): Outcome {
   if (isSolved(game)) return "solved";
   if (game.abuse >= MAX_ABUSE) return "hung_up";
@@ -37,7 +38,9 @@ export function decideOutcome(game: GameState, reason: CallReason): Outcome {
 }
 
 export function scoreFor(game: GameState): number {
-  let points = game.evidence.length * POINTS_PER_FILE;
+  let points =
+    game.evidence.length * POINTS_PER_FILE +
+    game.slips.caught.length * POINTS_PER_SLIP;
   if (isSolved(game))
     points +=
       SOLVED_BONUS + Math.max(0, SPEED_BUDGET - game.turns) * SPEED_POINTS;
@@ -55,10 +58,12 @@ export function rankFor(game: GameState, points: number): Rank {
 export function summarize(game: GameState, reason: CallReason): GameSummary {
   const points = scoreFor(game);
   return {
+    caseId: game.story.id,
     outcome: decideOutcome(game, reason),
     points,
     rank: rankFor(game, points),
     turns: game.turns,
     files: game.evidence.length,
+    slips: game.slips.caught.length,
   };
 }

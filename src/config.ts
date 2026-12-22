@@ -1,6 +1,8 @@
 // All settings come from environment variables. Bun loads .env automatically.
 // Getters keep the values lazy, so tests and the text chat do not need every variable.
 
+import path from "node:path";
+
 function env(name: string, fallback: string): string {
   return process.env[name] || fallback;
 }
@@ -45,5 +47,20 @@ export const config = {
   },
   get memoryFile() {
     return env("MEMORY_FILE", "data/memory.json");
+  },
+  // Which story the next caller gets (round robin), kept between restarts.
+  get rotationFile() {
+    return env("ROTATION_FILE", "data/rotation.json");
+  },
+  // The stories: one JSON file each.
+  get casesDir() {
+    return env("CASES_DIR", path.join(import.meta.dir, "..", "cases"));
+  },
+  // Optional: caps Gemini's thinking tokens for faster replies. Unset means the model default.
+  get thinkingBudget(): number | undefined {
+    const value = process.env.GEMINI_THINKING_BUDGET;
+    if (value === undefined || value === "") return undefined;
+    const budget = Number(value);
+    return Number.isFinite(budget) ? budget : undefined;
   },
 };

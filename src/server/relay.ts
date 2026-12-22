@@ -2,10 +2,10 @@
 // we send back what Marta says. Twilio handles speech-to-text, text-to-speech and barge-in.
 import { config } from "../config.ts";
 import { createConversation, takeTurn, interrupt } from "../ai/conversation.ts";
-import { greetingFor } from "../case/greeting.ts";
+import { takeAssignment } from "../game/assign.ts";
 import { summarize } from "../game/ending.ts";
 import { createGameState } from "../game/state.ts";
-import { loadRecord, saveRecord, recordFromGame } from "../memory/store.ts";
+import { loadRecord, saveRecord } from "../memory/store.ts";
 import type { FastifyInstance } from "fastify";
 import type { RawData, WebSocket } from "ws";
 import type { CallReason, RelayCall, RelayMessage } from "../types.ts";
@@ -20,10 +20,11 @@ function send(ws: WebSocket, message: object): void {
 }
 
 // Closing the session makes Twilio call /outro with this summary, so the Chief can wrap up the case.
+// A call is closed once: the first reason wins (for example the time cap, then a late hang up).
 function sendEnd(ws: WebSocket, call: RelayCall, reason: CallReason): void {
-  if (!call.convo) return;
-  const summary = summarize(call.convo.game, reason);
-  send(ws, { type: "end", handoffData: JSON.stringify(summary) });
+  if (!call.convo || call.summary) return;
+  call.summary = summarize(call.convo.game, reason);
+  send(ws, { type: "end", handoffData: JSON.stringify(call.summary) });
 }
 
 function startCall(
@@ -32,13 +33,15 @@ function startCall(
   message: Extract<RelayMessage, { type: "setup" }>,
 ): void {
   call.phone = message.from || "unknown";
+  const story = takeAssignment(message.callSid, call.phone);
   const record = loadRecord(call.phone);
-  const openingLine = greetingFor(record);
-
   record.calls += 1;
-  const convo = createConversation(createGameState(record), openingLine);
-  call.convo = convo;
-  saveRecord(call.phone, recordFromGame(convo.game));
+  saveRecord(call.phone, record);
+
+  call.convo = createConversation(
+    createGameState(story),
+    story.suspect.opening,
+  );
 
   call.timer = setTimeout(function () {
     sendEnd(ws, call, "timeout");
@@ -46,6 +49,8 @@ function startCall(
   console.log(
     "Call started:",
     message.callSid,
+    "case:",
+    story.id,
     "calls from this number:",
     record.calls,
   );
@@ -70,7 +75,6 @@ async function answer(
       send(ws, { type: "text", token, last: false });
     });
     send(ws, { type: "text", token: "", last: true });
-    saveRecord(call.phone, recordFromGame(convo.game));
     if (result.ended) hangUpSoon(ws, call);
   } catch (err) {
     console.error(
@@ -99,9 +103,22 @@ function interruptCall(
   interrupt(call.convo, message.utteranceUntilInterrupt);
 }
 
+// The line is gone: write the result into the caller's record (once per call).
 function endCall(call: RelayCall): void {
   if (call.timer) clearTimeout(call.timer);
-  if (call.convo) saveRecord(call.phone, recordFromGame(call.convo.game));
+  const convo = call.convo;
+  if (convo && !call.recorded) {
+    call.recorded = true;
+    const summary = call.summary ?? summarize(convo.game, "ended");
+    const record = loadRecord(call.phone);
+    record.results.push({
+      caseId: summary.caseId,
+      outcome: summary.outcome,
+      points: summary.points,
+      rank: summary.rank,
+    });
+    saveRecord(call.phone, record);
+  }
   console.log("Call ended for", call.phone);
 }
 
@@ -163,6 +180,8 @@ export async function relayRoutes(app: FastifyInstance): Promise<void> {
       convo: null,
       timer: null,
       queue: Promise.resolve(),
+      summary: null,
+      recorded: false,
     };
 
     ws.on("message", function (raw: RawData) {

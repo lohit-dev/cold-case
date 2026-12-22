@@ -1,7 +1,7 @@
 // Thin wrapper around the Gemini streaming API.
 import { GoogleGenAI, type FunctionCall, type Part } from "@google/genai";
 import { config } from "../config.ts";
-import { TOOL_DECLARATIONS } from "./declarations.ts";
+import { toolsFor } from "./declarations.ts";
 import type { ModelReply, StreamReplyOptions } from "../types.ts";
 
 let client: GoogleGenAI | null = null;
@@ -30,13 +30,22 @@ function collect(
 export async function streamReply({
   history,
   systemPrompt,
+  story,
   isCancelled,
   onText,
 }: StreamReplyOptions): Promise<ModelReply> {
+  const startedAt = Date.now();
+  const budget = config.thinkingBudget;
   const stream = await getClient().models.generateContentStream({
     model: config.model,
     contents: history,
-    config: { systemInstruction: systemPrompt, tools: TOOL_DECLARATIONS },
+    config: {
+      systemInstruction: systemPrompt,
+      tools: toolsFor(story),
+      ...(budget === undefined
+        ? {}
+        : { thinkingConfig: { thinkingBudget: budget } }),
+    },
   });
 
   const reply: ModelReply = {
@@ -45,13 +54,20 @@ export async function streamReply({
     text: "",
     cancelled: false,
   };
+  let firstToken = false;
   for await (const chunk of stream) {
     if (isCancelled()) {
       reply.cancelled = true;
       return reply;
     }
     const parts = chunk.candidates?.[0]?.content?.parts ?? [];
-    for (const part of parts) collect(reply, part, onText);
+    for (const part of parts) {
+      if (!firstToken && part.text && !part.thought) {
+        firstToken = true;
+        console.log("First words after", Date.now() - startedAt, "ms");
+      }
+      collect(reply, part, onText);
+    }
   }
   return reply;
 }

@@ -1,36 +1,64 @@
 // The tools as Gemini sees them. The game logic behind them is in game/tools.ts.
-import { Type } from "@google/genai";
-import { CLUE_IDS } from "../case/clues.ts";
+// They are built per story, because the evidence and slip ids differ between stories.
+import { Type, type Tool } from "@google/genai";
+import type { Story } from "../types.ts";
 
-export const TOOL_DECLARATIONS = [
-  {
-    functionDeclarations: [
-      {
-        name: "present_evidence",
-        description:
-          "Call this when the caller says they HAVE one kind of evidence against Marta, even with no details. Not for bare accusations, guesses or questions.",
-        parameters: {
-          type: Type.OBJECT,
-          properties: {
-            clue_id: {
-              type: Type.STRING,
-              enum: [...CLUE_IDS],
-              description:
-                "camera = harbor camera footage or any video of her. ledger = a ledger, books or paperwork showing money taken. phone_log = phone records or call logs showing her calls.",
+export function toolsFor(story: Story): Tool[] {
+  const clueDescription = story.clues
+    .map(function (clue) {
+      return clue.id + " = " + clue.claim + ".";
+    })
+    .join(" ");
+
+  return [
+    {
+      functionDeclarations: [
+        {
+          name: "present_evidence",
+          description:
+            "Call this when the caller says they HAVE one kind of evidence against you, even with no details. Not for bare accusations, guesses or questions.",
+          parameters: {
+            type: Type.OBJECT,
+            properties: {
+              clue_id: {
+                type: Type.STRING,
+                enum: story.clues.map(function (clue) {
+                  return clue.id;
+                }),
+                description: clueDescription,
+              },
             },
+            required: ["clue_id"],
           },
-          required: ["clue_id"],
         },
-      },
-      {
-        name: "caller_was_abusive",
-        description:
-          "Call this when the caller insults, swears at or threatens Marta.",
-      },
-      {
-        name: "end_call",
-        description: "Hang up. Say your final line first, then call this.",
-      },
-    ],
-  },
-];
+        {
+          name: "catch_slip",
+          description:
+            "Call this when the caller points out a contradiction or something you let slip earlier. Use the slip id listed in your instructions.",
+          parameters: {
+            type: Type.OBJECT,
+            properties: {
+              slip_id: {
+                type: Type.STRING,
+                enum: story.slips.map(function (slip) {
+                  return slip.id;
+                }),
+                description: "The slip the caller is pointing at.",
+              },
+            },
+            required: ["slip_id"],
+          },
+        },
+        {
+          name: "caller_was_abusive",
+          description:
+            "Call this when the caller insults, swears at or threatens you.",
+        },
+        {
+          name: "end_call",
+          description: "Hang up. Say your final line first, then call this.",
+        },
+      ],
+    },
+  ];
+}
