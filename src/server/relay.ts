@@ -11,6 +11,9 @@ import type { RawData, WebSocket } from "ws";
 import type { CallReason, RelayCall, RelayMessage } from "../types.ts";
 
 const WS_OPEN = 1;
+const BUSY_LINE =
+  "All our lines are busy right now. Please call back in a few minutes.";
+let activeCalls = 0;
 const FALLBACK_LINE =
   "Hold on... the line went crackly. Say that again, detective?";
 
@@ -32,6 +35,13 @@ function startCall(
   call: RelayCall,
   message: Extract<RelayMessage, { type: "setup" }>,
 ): void {
+  if (activeCalls >= config.maxConcurrentCalls) {
+    send(ws, { type: "text", token: BUSY_LINE, last: true });
+    ws.close();
+    return;
+  }
+  call.counted = true;
+  activeCalls += 1;
   call.phone = message.from || "unknown";
   const story = takeAssignment(message.callSid, call.phone);
   const record = loadRecord(call.phone);
@@ -106,6 +116,10 @@ function interruptCall(
 // The line is gone: write the result into the caller's record (once per call).
 function endCall(call: RelayCall): void {
   if (call.timer) clearTimeout(call.timer);
+  if (call.counted) {
+    call.counted = false;
+    activeCalls -= 1;
+  }
   const convo = call.convo;
   if (convo && !call.recorded) {
     call.recorded = true;
@@ -181,6 +195,7 @@ export async function relayRoutes(app: FastifyInstance): Promise<void> {
       timer: null,
       queue: Promise.resolve(),
       summary: null,
+      counted: false,
       recorded: false,
     };
 

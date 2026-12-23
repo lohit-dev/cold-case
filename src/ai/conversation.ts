@@ -2,6 +2,7 @@
 import { buildSystemPrompt } from "../case/prompt.ts";
 import { afterTurn } from "../game/ending.ts";
 import { dropSlip, queueSlip, settleSlip } from "../game/slips.ts";
+import { MAX_ABUSE } from "../game/state.ts";
 import { applyTool } from "../game/tools.ts";
 import { streamReply } from "./gemini.ts";
 import type { Content, FunctionCall } from "@google/genai";
@@ -104,6 +105,8 @@ export async function takeTurn(
   settleSlip(convo.game, spoken);
   if (spoken === "") sayFallback(convo, say);
   if (afterTurn(convo.game)) convo.ended = true;
+  // Three insults close the line even if the model forgot to call end_call.
+  if (convo.game.abuse >= MAX_ABUSE) convo.ended = true;
   return { ended: convo.ended };
 }
 

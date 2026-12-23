@@ -4,6 +4,7 @@
 import type { CallerRecord, Story } from "../types.ts";
 
 const ORDINALS = ["One", "Two", "Three", "Four", "Five"];
+const NUMBERS = ["zero", "one", "two", "three", "four", "five"];
 
 export function briefingFor(
   story: Story,
@@ -27,7 +28,7 @@ export function briefingFor(
     opening,
     story.briefing.intro,
     story.briefing.suspect,
-    "You have " + story.clues.length + " files on your desk.",
+    "You have " + NUMBERS[story.clues.length] + " files on your desk.",
   ]
     .concat(files)
     .concat([

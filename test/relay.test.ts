@@ -93,3 +93,23 @@ test("a caller who hangs up early is recorded once as walking away", async funct
   expect(record.results[0].outcome).toBe("walked_away");
   await app.close();
 });
+
+test("when every line is busy a new caller is told so and dropped", async function () {
+  useTempFiles();
+  process.env.MAX_CONCURRENT_CALLS = "0";
+  const app = buildApp();
+  const ws = await connect(app);
+  const busy = new Promise<string>(function (resolve) {
+    ws.addEventListener("message", function (event: MessageEvent) {
+      resolve(String(event.data));
+    });
+  });
+  ws.send(
+    JSON.stringify({ type: "setup", callSid: "CA79", from: "+15550079" }),
+  );
+  expect(await busy).toContain("busy");
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  expect(loadRecord("+15550079").calls).toBe(0);
+  delete process.env.MAX_CONCURRENT_CALLS;
+  await app.close();
+});

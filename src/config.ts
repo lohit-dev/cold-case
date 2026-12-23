@@ -13,13 +13,23 @@ function requireEnv(name: string): string {
   return value;
 }
 
+// People paste "https://host/" into PUBLIC_HOST. Twilio needs the bare host.
+export function normalizeHost(value: string): string {
+  let host = value.trim();
+  for (const scheme of ["https://", "http://", "wss://", "ws://"]) {
+    if (host.toLowerCase().startsWith(scheme)) host = host.slice(scheme.length);
+  }
+  while (host.endsWith("/")) host = host.slice(0, -1);
+  return host;
+}
+
 export const config = {
   get googleApiKey() {
     return requireEnv("GOOGLE_API_KEY");
   },
   // Public host Twilio can reach, without https:// (for example your ngrok host).
   get publicHost() {
-    return requireEnv("PUBLIC_HOST");
+    return normalizeHost(requireEnv("PUBLIC_HOST"));
   },
   get port() {
     return Number(env("PORT", "8080"));
@@ -41,7 +51,11 @@ export const config = {
   get maxCallMs() {
     return Number(env("MAX_CALL_MS", "360000"));
   },
-  // Lets Marta's last line finish before the line is closed.
+  // Calls allowed at once, so strangers cannot run up the Gemini bill.
+  get maxConcurrentCalls() {
+    return Number(env("MAX_CONCURRENT_CALLS", "8"));
+  },
+  // Lets the suspect's last line finish before the line is closed.
   get endDelayMs() {
     return Number(env("END_DELAY_MS", "4000"));
   },

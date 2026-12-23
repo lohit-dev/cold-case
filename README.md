@@ -92,7 +92,7 @@ commit, formatting staged JavaScript, JSON, Markdown, YAML, CSS, and HTML files.
 
 ## Safety for a public demo
 
-Calls are capped at six minutes (`MAX_CALL_MS`), and there are no secrets in the repo: keys live in `.env`.
+Calls are capped at six minutes (`MAX_CALL_MS`) and at eight at once (`MAX_CONCURRENT_CALLS`), and there are no secrets in the repo: keys live in `.env`.
 
 ## License
 

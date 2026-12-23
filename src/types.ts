@@ -132,6 +132,7 @@ export interface RelayCall {
   queue: Promise<void>;
   summary: GameSummary | null; // set once the call is closed
   recorded: boolean;
+  counted: boolean; // holds one of the concurrent call slots
 }
 
 export type RelayMessage =

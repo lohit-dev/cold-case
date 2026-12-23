@@ -255,3 +255,17 @@ test("a made-up slip is not counted when she never said it", async function () {
   await takeTurn(convo, "You said the pier lamp was dead!", function () {});
   expect(convo.game.slips.caught).toEqual([]);
 });
+
+test("the third insult closes the line even if the model forgets end_call", async function () {
+  const convo = freshConversation();
+  convo.game.abuse = 2;
+  script = [
+    {
+      text: "That is enough.",
+      call: { id: "a", name: "caller_was_abusive", args: {} },
+    },
+    { text: "Goodbye, detective." },
+  ];
+  const result = await takeTurn(convo, "You idiot", function () {});
+  expect(result.ended).toBe(true);
+});
